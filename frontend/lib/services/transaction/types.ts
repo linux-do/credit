@@ -1,7 +1,7 @@
 /**
  * 订单类型
  */
-export type OrderType = 'receive' | 'payment' | 'community' | 'online' | 'test' | 'distribute' | 'red_envelope_send' | 'red_envelope_receive' | 'red_envelope_refund';
+export type OrderType = 'receive' | 'payment' | 'community' | 'online' | 'test' | 'distribute' | 'red_envelope_send' | 'red_envelope_receive' | 'red_envelope_refund' | 'preauth';
 
 /**
  * 前端默认展示的订单类型
@@ -17,6 +17,7 @@ export const DEFAULT_ORDER_TYPES: OrderType[] = [
   'red_envelope_send',
   'red_envelope_receive',
   'red_envelope_refund',
+  'preauth',
 ];
 
 /**

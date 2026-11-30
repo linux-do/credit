@@ -113,6 +113,20 @@ func StartScheduler() error {
 			return
 		}
 
+		// 预授权到期自动解冻任务
+		preAuthExpireCron := config.Config.Scheduler.ExpirePreAuthOrdersTaskCron
+		if preAuthExpireCron == "" {
+			preAuthExpireCron = "* * * * *"
+		}
+		if _, err = scheduler.Register(
+			preAuthExpireCron,
+			asynq.NewTask(task.ExpirePreAuthOrdersTask, nil),
+			asynq.Unique(50*time.Second),
+			asynq.MaxRetry(3),
+		); err != nil {
+			return
+		}
+
 		// 启动调度器
 		err = scheduler.Run()
 	})

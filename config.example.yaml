@@ -114,6 +114,7 @@ scheduler:
   refund_expired_red_envelopes_task_cron: "0 1 * * *"
   cleanup_unused_uploads_task_cron: "0 */2 * * *"
   settle_pending_payments_task_cron: "0 * * * *"
+  expire_preauth_orders_task_cron: "* * * * *"
 
 # Worker
 worker:

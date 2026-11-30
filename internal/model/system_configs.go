@@ -47,6 +47,9 @@ const (
 	ConfigKeyUploadAllowedExtensions    = "upload_allowed_extensions"     // 允许上传的文件扩展名，逗号分隔
 	ConfigKeySettlementDelayDaysMin     = "settlement_delay_days_min"     // 商户收款延迟到账最小天数（0表示即时到账）
 	ConfigKeySettlementDelayDaysMax     = "settlement_delay_days_max"     // 商户收款延迟到账最大天数（实际天数在min~max随机）
+	ConfigKeyPreAuthDefaultFreezeMinutes = "preauth_default_freeze_minutes" // 预授权默认冻结时长（分钟）
+	ConfigKeyPreAuthMaxFreezeMinutes     = "preauth_max_freeze_minutes"     // 预授权最大冻结时长（分钟）
+	ConfigKeyPreAuthConfirmExpireMinutes = "preauth_confirm_expire_minutes" // 预授权待确认超时时长（分钟）
 )
 
 const (
