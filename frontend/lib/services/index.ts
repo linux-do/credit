@@ -31,6 +31,7 @@ import { DashboardService } from './dashboard';
 import { LeaderboardService } from './leaderboard';
 import { RedEnvelopeService } from './redenvelope';
 import { UploadService } from './upload';
+import { PreAuthService } from './preauth';
 
 /**
  * 服务对象
@@ -62,6 +63,8 @@ const services = {
   redEnvelope: RedEnvelopeService,
   /** 上传服务 */
   upload: UploadService,
+  /** 预授权服务 */
+  preauth: PreAuthService,
 } as const;
 
 export default services;
@@ -217,3 +220,15 @@ export type {
 // 上传服务
 export { UploadService } from './upload';
 export type { UploadImageResponse } from './upload';
+
+// 预授权服务
+export { PreAuthService } from './preauth';
+export type {
+  PreAuthStatus,
+  PreAuthOrder,
+  PreAuthMerchantInfo,
+  GetPreAuthDetailResponse,
+  ConfirmPreAuthRequest,
+  ListPreAuthRequest,
+  ListPreAuthResponse,
+} from './preauth';

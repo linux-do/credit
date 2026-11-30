@@ -39,6 +39,7 @@ func Migrate() {
 		&model.MerchantPaymentLink{},
 		&model.Order{},
 		&model.OrderTransfer{},
+		&model.PreAuthOrder{},
 		&model.SystemConfig{},
 		&model.Dispute{},
 		&model.RedEnvelope{},
@@ -146,6 +147,21 @@ func initSystemConfigs() {
 			Key:         model.ConfigKeySettlementDelayDaysMax,
 			Value:       "14",
 			Description: "商户收款延迟到账最大天数（实际天数在min~max随机）",
+		},
+		{
+			Key:         model.ConfigKeyPreAuthDefaultFreezeMinutes,
+			Value:       "1440",
+			Description: "预授权默认冻结时长（分钟）",
+		},
+		{
+			Key:         model.ConfigKeyPreAuthMaxFreezeMinutes,
+			Value:       "43200",
+			Description: "预授权最大冻结时长（分钟）",
+		},
+		{
+			Key:         model.ConfigKeyPreAuthConfirmExpireMinutes,
+			Value:       "15",
+			Description: "预授权待确认超时时长（分钟）",
 		},
 	}
 
