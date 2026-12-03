@@ -19,6 +19,13 @@ app:
   frontend_pay_url: "http://localhost:3000/paying"
   user_whitelist: [] # 允许访问的 LINUX DO 用户名，必须完全一致（区分大小写）；未配置或为空时不限制，例如 ["alice", "bob"]
 
+# Mapp
+mapp:
+  enabled: false
+  issuer: "https://linux.do" # 签发平台 JWT 的社区 origin
+  public_origin: "https://credit.linux.do" # 与平台声明的接口公开 origin 一致
+  app_id: "" # 启用时填写平台分配的应用 UUIDv7
+
 # OAuth2/OIDC(优先)
 oauth2:
   client_id: "<OAUTH2_CLIENT_ID>"
