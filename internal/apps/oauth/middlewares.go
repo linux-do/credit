@@ -22,7 +22,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/linux-do/credit/internal/common"
-	"github.com/linux-do/credit/internal/config"
 	"github.com/linux-do/credit/internal/db"
 	"github.com/linux-do/credit/internal/model"
 	"github.com/linux-do/credit/internal/otel_trace"
@@ -66,27 +65,56 @@ func LoginRequired() gin.HandlerFunc {
 			return
 		}
 
-		if !config.Config.App.IsUserAllowed(user.Username) {
-			c.AbortWithStatusJSON(http.StatusForbidden, util.Err(common.UserNotWhitelisted))
+		authorizeUser(ctx, c, user)
+	}
+}
+
+// VerifyMapp 校验平台 JWT，并将已验签的社区用户 ID 放入上下文。
+func VerifyMapp() gin.HandlerFunc {
+	var keys mappKeyCache
+	return func(c *gin.Context) {
+		userID, ok := verifyMappRequest(c.Request, &keys)
+		if !ok {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, util.Err(common.UnAuthorized))
 			return
 		}
+		util.SetToContext(c, mappUserIDKey, userID)
+		c.Next()
+	}
+}
 
-		// log
-		LogForAudit(ctx, &user, c)
-
-		// set user info
-		util.SetToContext(c, UserObjKey, &user)
-
-		// 负数 ID 的公共账号不参与 OpenAPI 风险检查
-		if user.ID > 0 {
-			if risk, ok := checkOpenAPIUserRisk(ctx, user.ID); ok {
-				if blocked := applyOpenAPIUserRisk(c, risk); blocked {
-					return
+// MappUserRequired 信任验签中间件提供的 ID
+func MappUserRequired() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		ctx := c.Request.Context()
+		userID := c.MustGet(mappUserIDKey).(int64)
+		user := new(model.User)
+		err := user.GetByID(db.DB(ctx), userID)
+		status, message := http.StatusInternalServerError, mappUserLoadFailed
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			var profile model.OAuthUserInfo
+			profile, err = mappLoginProfile(ctx, userID, c.Query("username"))
+			if err == nil {
+				user, err = saveLoginUser(ctx, profile)
+			} else {
+				status, message = http.StatusBadGateway, err.Error()
+				switch message {
+				case mappUsernameRequired:
+					status = http.StatusBadRequest
+				case mappProfileMismatch:
+					status = http.StatusForbidden
 				}
+			}
+		} else if err == nil {
+			if err = user.CheckActive(); err != nil {
+				status, message = http.StatusForbidden, err.Error()
 			}
 		}
 
-		// next
-		c.Next()
+		if err != nil {
+			c.AbortWithStatusJSON(status, util.Err(message))
+			return
+		}
+		authorizeUser(ctx, c, *user)
 	}
 }

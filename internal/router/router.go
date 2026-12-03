@@ -140,6 +140,25 @@ func Serve() {
 			apiV1Router.POST("/oauth/callback", oauth.Callback)
 			apiV1Router.GET("/oauth/user-info", oauth.LoginRequired(), oauth.UserInfo)
 
+			if config.Config.Mapp.Enabled {
+				mappRouter := apiV1Router.Group("/mapp", oauth.VerifyMapp(), oauth.MappUserRequired())
+				mappRouter.GET("/user-info", oauth.UserInfo)
+				mappRouter.GET("/dashboard/stats/daily", dashboard.GetDailyStats)
+				mappRouter.GET("/dashboard/stats/top-customers", dashboard.GetTopCustomers)
+				mappRouter.GET("/config/public", publicconfig.GetPublicConfig)
+				mappRouter.POST("/order/transactions", order.ListTransactions)
+				mappRouter.POST("/order/disputes", dispute.ListDisputes)
+				mappRouter.POST("/order/disputes/merchant", dispute.ListMerchantDisputes)
+				mappRouter.POST("/order/refund-review", dispute.RefundReview)
+				mappRouter.POST("/order/dispute/close", dispute.CloseDispute)
+
+				paymentRouter := mappRouter.Group("/payment")
+				{
+					paymentRouter.GET("/order", payment.GetPaymentPageDetails)
+					paymentRouter.POST("", payment.PayMerchantOrder)
+				}
+			}
+
 			// User
 			userRouter := apiV1Router.Group("/user")
 			userRouter.Use(oauth.LoginRequired())

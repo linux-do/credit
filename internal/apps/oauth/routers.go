@@ -134,6 +134,7 @@ type BasicUserInfo struct {
 // @Produce json
 // @Success 200 {object} util.ResponseAny
 // @Router /api/v1/oauth/user-info [get]
+// @Router /api/v1/mapp/user-info [get]
 func UserInfo(c *gin.Context) {
 	user, _ := util.GetFromContext[*model.User](c, UserObjKey)
 

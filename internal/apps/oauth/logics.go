@@ -22,31 +22,21 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
+	"net/url"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
 
-	"github.com/gin-contrib/sessions"
-	"github.com/gin-gonic/gin"
-	"github.com/google/uuid"
+	"github.com/go-jose/go-jose/v4"
+	"github.com/go-jose/go-jose/v4/jwt"
 	"github.com/linux-do/credit/internal/common"
 	"github.com/linux-do/credit/internal/config"
-	"github.com/linux-do/credit/internal/db"
 	"github.com/linux-do/credit/internal/model"
 	"github.com/linux-do/credit/internal/otel_trace"
 	"go.opentelemetry.io/otel/codes"
-	"gorm.io/gorm"
 )
-
-func GetUserIDFromSession(s sessions.Session) int64 {
-	userID, ok := s.Get(UserIDKey).(int64)
-	if !ok {
-		return 0
-	}
-	return userID
-}
-
-func GetUserIDFromContext(c *gin.Context) int64 {
-	session := sessions.Default(c)
-	return GetUserIDFromSession(session)
-}
 
 // doOAuth 执行 OAuth2/OIDC 认证流程
 func doOAuth(ctx context.Context, code string, nonce string) (*model.User, error) {
@@ -114,49 +104,114 @@ func doOAuth(ctx context.Context, code string, nonce string) (*model.User, error
 		return nil, err
 	}
 
-	var user model.User
-	err = db.DB(ctx).Transaction(func(tx *gorm.DB) error {
-		var holder model.User
-		if conflictErr := tx.Where("username = ? AND id != ?", userInfo.Username, userInfo.GetID()).First(&holder).Error; conflictErr == nil {
-			// 负数 ID 均为公共账号，用户名由系统控制，不允许被释放
-			if holder.ID < 0 {
-				return fmt.Errorf("用户名 %s 已被公共账号占用", holder.Username)
-			}
-			// 用户名来自 OAuth 且可能被改名复用；冲突时只释放旧用户名，不禁用原账号。
-			newUsername := fmt.Sprintf("__released_username__:%d:%s", holder.ID, uuid.NewString())
-			if updateErr := tx.Model(&holder).Update("username", newUsername).Error; updateErr != nil {
-				return updateErr
-			}
-		} else if !errors.Is(conflictErr, gorm.ErrRecordNotFound) {
-			return conflictErr
-		}
-
-		// 根据 ID 处理当前用户的 更新 或 创建
-		if queryErr := tx.Where("id = ?", userInfo.GetID()).First(&user).Error; queryErr == nil {
-			// 用户已存在 -> 更新信息
-			if activeErr := user.CheckActive(); activeErr != nil {
-				return activeErr
-			}
-			user.UpdateFromOAuthInfo(&userInfo)
-			if saveErr := tx.Save(&user).Error; saveErr != nil {
-				return saveErr
-			}
-		} else if errors.Is(queryErr, gorm.ErrRecordNotFound) {
-			// 用户不存在 -> 创建新用户
-			user = model.User{}
-			if createErr := user.CreateWithInitialCredit(tx, &userInfo); createErr != nil {
-				return createErr
-			}
-		} else {
-			return queryErr
-		}
-
-		return nil
-	})
+	user, err := saveLoginUser(ctx, userInfo)
 	if err != nil {
 		span.SetStatus(codes.Error, err.Error())
 		return nil, err
 	}
 
-	return &user, nil
+	return user, nil
+}
+
+type mappClaims struct {
+	jwt.Claims
+	AppID     string   `json:"app_id"`
+	Scopes    []string `json:"scopes"`
+	Method    string   `json:"htm"`
+	URL       string   `json:"htu"`
+	QueryKeys []string `json:"query_keys"`
+}
+
+// verifyMappRequest 用配置的社区公钥验签，再核对令牌是否适用于当前请求。
+func verifyMappRequest(r *http.Request, keys *mappKeyCache) (int64, bool) {
+	cfg := config.Config.Mapp
+	raw, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !ok || len(raw) > mappJWTMaxSize || cfg.AppID == "" {
+		return 0, false
+	}
+	token, err := jwt.ParseSigned(raw, []jose.SignatureAlgorithm{jose.ES256})
+	if err != nil {
+		return 0, false
+	}
+	header := token.Headers[0]
+	if header.KeyID == "" || header.ExtraHeaders[jose.HeaderKey("typ")] != mappJWTType {
+		return 0, false
+	}
+	// kid 用于在配置社区的公钥中选择验签密钥。
+	key, err := keys.get(r.Context(), cfg.Issuer+mappJWKSPath, header.KeyID)
+	var claims mappClaims
+	if err != nil || token.Claims(key, &claims) != nil {
+		return 0, false
+	}
+
+	now := time.Now()
+	expected := jwt.Expected{Issuer: cfg.Issuer, AnyAudience: jwt.Audience{cfg.PublicOrigin}, Time: now}
+	expiresAt := claims.Expiry.Time()
+	lifetime := expiresAt.Sub(claims.IssuedAt.Time())
+	if claims.IssuedAt == nil || claims.NotBefore == nil || !expiresAt.After(now) ||
+		lifetime <= 0 || lifetime > mappJWTMaxLifetime || claims.ValidateWithLeeway(expected, mappJWTLeeway) != nil {
+		return 0, false
+	}
+
+	// 令牌绑定应用和 HTTP 方法。
+	if claims.AppID != cfg.AppID ||
+		!slices.Equal(claims.Scopes, []string{mappRequestScope}) ||
+		claims.Method != r.Method {
+		return 0, false
+	}
+
+	// 路径和固定查询参数与签名一致，只有 query_keys 允许的参数可以追加。
+	boundPath, fixedQuery, _ := strings.Cut(claims.URL, "?")
+	requestPath, rawQuery, _ := strings.Cut(cfg.PublicOrigin+r.RequestURI, "?")
+	extraQuery, ok := strings.CutPrefix(rawQuery, fixedQuery)
+	fixed, err := url.ParseQuery(fixedQuery)
+	if boundPath != requestPath || !ok || err != nil || fixed.Has(mappReservedQueryKey) {
+		return 0, false
+	}
+	if extraQuery != "" {
+		if fixedQuery != "" {
+			extraQuery, ok = strings.CutPrefix(extraQuery, "&")
+		}
+		dynamic, err := url.ParseQuery(extraQuery)
+		if !ok || err != nil || len(dynamic) == 0 {
+			return 0, false
+		}
+		for name, values := range dynamic {
+			if name == mappReservedQueryKey || len(values) != 1 || fixed.Has(name) || !slices.Contains(claims.QueryKeys, name) {
+				return 0, false
+			}
+		}
+	}
+
+	// 使用已验签的 sub 作为论坛用户 ID。
+	id, err := strconv.ParseUint(claims.Subject, 10, 63)
+	if err != nil || strings.HasPrefix(claims.Subject, "0") {
+		return 0, false
+	}
+	return int64(id), true
+}
+
+// mappLoginProfile 用 SDK 提供的用户名查找论坛资料，开户身份以已验签的 ID 为准。
+func mappLoginProfile(ctx context.Context, userID int64, username string) (model.OAuthUserInfo, error) {
+	if username == "" {
+		return model.OAuthUserInfo{}, errors.New(mappUsernameRequired)
+	}
+	profile, err := (&model.User{Username: username}).GetForumProfile(ctx, config.Config.Mapp.Issuer)
+	if err != nil {
+		return model.OAuthUserInfo{}, errors.New(mappProfileUnavailable)
+	}
+	if profile.ID != userID || profile.Username == "" {
+		return model.OAuthUserInfo{}, errors.New(mappProfileMismatch)
+	}
+	if profile.TrustLevel > model.TrustLevelLeader {
+		return model.OAuthUserInfo{}, errors.New(mappTrustLevelInvalid)
+	}
+	return model.OAuthUserInfo{
+		Id:         profile.ID,
+		Username:   profile.Username,
+		Name:       profile.Name,
+		Active:     true,
+		AvatarUrl:  profile.AvatarUrl,
+		TrustLevel: profile.TrustLevel,
+	}, nil
 }
