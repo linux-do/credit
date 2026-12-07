@@ -101,7 +101,7 @@ func refundOrder(ctx context.Context, id uint64, req *refundOrderRequest, adminU
 				model.OrderStatusSuccess,
 				model.OrderStatusDisputing,
 				model.OrderStatusRefused,
-			}, []model.OrderType{model.OrderTypePayment, model.OrderTypeOnline}).
+			}, []model.OrderType{model.OrderTypePayment, model.OrderTypeOnline, model.OrderTypePreAuth}).
 			First(&order).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
 				return errors.New(orderNotRefundable)

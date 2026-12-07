@@ -50,6 +50,8 @@ type user struct {
 	TotalCommunity   decimal.Decimal  `json:"total_community"`
 	CommunityBalance decimal.Decimal  `json:"community_balance"`
 	AvailableBalance decimal.Decimal  `json:"available_balance"`
+	PendingBalance   decimal.Decimal  `json:"pending_balance"`
+	FrozenBalance    decimal.Decimal  `json:"frozen_balance"`
 	IsActive         bool             `json:"is_active"`
 	IsAdmin          bool             `json:"is_admin"`
 	// PublicAccountIDs 该用户绑定的公共账号 ID 列表
@@ -102,7 +104,7 @@ func ListUsers(c *gin.Context) {
 	if err := query.
 		Select("id, username, nickname, avatar_url, trust_level, pay_score, " +
 			"total_receive, total_payment, total_transfer, total_community, " +
-			"community_balance, available_balance, is_active, is_admin, " +
+			"community_balance, available_balance, pending_balance, frozen_balance, is_active, is_admin, " +
 			"last_login_at, created_at, updated_at, " +
 			"COALESCE((SELECT array_to_json(array_agg(b.public_account_id::text)) " +
 			"FROM public_account_bindings b WHERE b.user_id = users.id), '[]') AS public_account_ids").

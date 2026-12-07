@@ -36,6 +36,7 @@ const ADMIN_TYPE_CONFIG: Record<AdminOrderType, { label: string; color: string }
   red_envelope_send: { label: "红包支出", color: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300" },
   red_envelope_receive: { label: "红包收入", color: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300" },
   red_envelope_refund: { label: "红包退回", color: "bg-muted/50 text-gray-800 dark:bg-gray-900 dark:text-gray-300" },
+  preauth: { label: "预授权核销", color: "bg-amber-500/15 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300" },
 }
 
 const DEFAULT_SELECTED_TYPES: AdminOrderType[] = ["payment", "transfer", "online", "distribute"]
