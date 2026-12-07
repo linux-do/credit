@@ -1,0 +1,127 @@
+{
+  "format": 1,
+  "id": "",
+  "name": "LINUX DO Credit",
+  "version": "0.0.1",
+  "entry": "index.html",
+  "script": "app.js",
+  "style": "app.css",
+  "permissions": [
+    "theme.read",
+    "launch.read",
+    "user.read",
+    "network.request"
+  ],
+  "endpoints": {
+    "paymentOrder": {
+      "url": "https://credit.linux.do/api/v1/mapp/payment/order",
+      "method": "GET",
+      "query": [
+        "order_no",
+        "username"
+      ],
+      "auth": "platform"
+    },
+    "payOrder": {
+      "url": "https://credit.linux.do/api/v1/mapp/payment",
+      "method": "POST",
+      "query": [
+        "username"
+      ],
+      "headers": {
+        "X-Requested-With": "XMLHttpRequest"
+      },
+      "auth": "platform"
+    },
+    "userInfo": {
+      "url": "https://credit.linux.do/api/v1/mapp/user-info",
+      "method": "GET",
+      "query": [
+        "username"
+      ],
+      "auth": "platform"
+    },
+    "dailyStats": {
+      "url": "https://credit.linux.do/api/v1/mapp/dashboard/stats/daily",
+      "method": "GET",
+      "query": [
+        "days",
+        "username"
+      ],
+      "auth": "platform"
+    },
+    "topCustomers": {
+      "url": "https://credit.linux.do/api/v1/mapp/dashboard/stats/top-customers",
+      "method": "GET",
+      "query": [
+        "days",
+        "limit",
+        "username"
+      ],
+      "auth": "platform"
+    },
+    "publicConfig": {
+      "url": "https://credit.linux.do/api/v1/mapp/config/public",
+      "method": "GET",
+      "query": [
+        "username"
+      ],
+      "auth": "platform"
+    },
+    "transactions": {
+      "url": "https://credit.linux.do/api/v1/mapp/order/transactions",
+      "method": "POST",
+      "query": [
+        "username"
+      ],
+      "headers": {
+        "X-Requested-With": "XMLHttpRequest"
+      },
+      "auth": "platform"
+    },
+    "disputes": {
+      "url": "https://credit.linux.do/api/v1/mapp/order/disputes",
+      "method": "POST",
+      "query": [
+        "username"
+      ],
+      "headers": {
+        "X-Requested-With": "XMLHttpRequest"
+      },
+      "auth": "platform"
+    },
+    "merchantDisputes": {
+      "url": "https://credit.linux.do/api/v1/mapp/order/disputes/merchant",
+      "method": "POST",
+      "query": [
+        "username"
+      ],
+      "headers": {
+        "X-Requested-With": "XMLHttpRequest"
+      },
+      "auth": "platform"
+    },
+    "refundReview": {
+      "url": "https://credit.linux.do/api/v1/mapp/order/refund-review",
+      "method": "POST",
+      "query": [
+        "username"
+      ],
+      "headers": {
+        "X-Requested-With": "XMLHttpRequest"
+      },
+      "auth": "platform"
+    },
+    "closeDispute": {
+      "url": "https://credit.linux.do/api/v1/mapp/order/dispute/close",
+      "method": "POST",
+      "query": [
+        "username"
+      ],
+      "headers": {
+        "X-Requested-With": "XMLHttpRequest"
+      },
+      "auth": "platform"
+    }
+  }
+}

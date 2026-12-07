@@ -22,3 +22,12 @@ const (
 	NonceMismatch       = "nonce 不匹配，可能存在重放攻击"
 	InvalidOAuthUserID  = "OAuth 用户 ID 非法"
 )
+
+const (
+	mappJWTInvalid         = "微应用 JWT 无效"
+	mappUsernameRequired   = "首次登录需要社区用户名"
+	mappProfileUnavailable = "无法获取社区用户资料"
+	mappProfileMismatch    = "社区资料与登录账号不匹配"
+	mappTrustLevelInvalid  = "无法获取社区信任等级"
+	mappUserLoadFailed     = "读取或创建账号失败"
+)

@@ -20,6 +20,7 @@ import "time"
 
 type configModel struct {
 	App         appConfig         `mapstructure:"app"`
+	Mapp        mappConfig        `mapstructure:"mapp"`
 	OAuth2      OAuth2Config      `mapstructure:"oauth2"`
 	Database    databaseConfig    `mapstructure:"database"`
 	Redis       redisConfig       `mapstructure:"redis"`
@@ -31,6 +32,13 @@ type configModel struct {
 	OpenAPIRisk openAPIRiskConfig `mapstructure:"openapi_risk"`
 	Otel        otelConfig        `mapstructure:"otel"`
 	S3          s3Config          `mapstructure:"s3"`
+}
+
+type mappConfig struct {
+	Enabled      bool   `mapstructure:"enabled"`
+	Issuer       string `mapstructure:"issuer"`
+	PublicOrigin string `mapstructure:"public_origin"`
+	AppID        string `mapstructure:"app_id"`
 }
 
 // appConfig 应用基本配置

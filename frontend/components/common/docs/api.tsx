@@ -9,7 +9,7 @@ import {
   DocsTableCell,
 } from "@/components/ui/docs-table"
 
-export const DOCS_LAST_UPDATED = "2026-04-20"
+export const DOCS_LAST_UPDATED = "2026-12-03"
 
 /**
  * ------------------------------------------------------------------
@@ -42,7 +42,7 @@ export const apiSections: PolicySection[] = [
           <li>认证完成后，通过异步回调或轮询接口同步状态</li>
         </ol>
 
-        <h3 id="1-3-auth-sign" className="text-base md:text-lg font-semibold text-foreground mt-6 md:mt-8 mb-3 md:mb-4">1.3 鉴权与签名</h3>
+        <h3 id="1-3-auth-sign" className="scroll-mt-24 text-base md:text-lg font-semibold text-foreground mt-6 md:mt-8 mb-3 md:mb-4">1.3 鉴权与签名</h3>
         <h4 className="font-medium text-foreground mt-3 md:mt-4 mb-2">1.3.1 签名算法</h4>
         <div className="space-y-4">
           <ol className="list-decimal pl-4 md:pl-5 space-y-2">
@@ -62,7 +62,7 @@ signBase64 = base64.StdEncoding.EncodeToString(signature)`}
           />
         </div>
 
-        <h3 id="1-4-submit" className="text-base md:text-lg font-semibold text-foreground mt-6 md:mt-8 mb-3 md:mb-4">1.4 积分流转服务</h3>
+        <h3 id="1-4-submit" className="scroll-mt-24 text-base md:text-lg font-semibold text-foreground mt-6 md:mt-8 mb-3 md:mb-4">1.4 积分流转服务</h3>
         <ul className="list-disc pl-4 md:pl-5 space-y-2 mb-6">
           <li><strong>方法：</strong>POST <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono before:content-none after:content-none">/epay/pay/submit.php</code></li>
           <li><strong>编码：</strong><code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono before:content-none after:content-none">application/json</code> 或 <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono before:content-none after:content-none">application/x-www-form-urlencoded</code></li>
@@ -121,11 +121,11 @@ signBase64 = base64.StdEncoding.EncodeToString(signature)`}
         </DocsTable>
 
         <h3 id="1-5-others" className="text-base md:text-lg font-semibold text-foreground mt-6 md:mt-8 mb-3 md:mb-4">1.5 其他接口</h3>
-        <p className="text-muted-foreground mb-4">其他接口定义请参考 <a href="#3-common-services" className="text-primary underline underline-offset-4">3. 其他接口</a>。</p>
+        <p className="text-muted-foreground mb-4">其他接口定义请参考 <a href="#common-services" className="text-primary underline underline-offset-4">4. 其他接口</a>。</p>
         <ul className="list-disc pl-4 md:pl-5 space-y-2">
-          <li><strong>订单查询：</strong>详见 <a href="#3-1-order" className="text-primary underline underline-offset-4">3.1 订单查询</a></li>
-          <li><strong>订单退款：</strong>详见 <a href="#3-2-refund" className="text-primary underline underline-offset-4">3.2 订单退款</a></li>
-          <li><strong>异步通知：</strong>详见 <a href="#3-3-notify" className="text-primary underline underline-offset-4">3.3 异步通知</a></li>
+          <li><strong>订单查询：</strong>详见 <a href="#3-1-order" className="text-primary underline underline-offset-4">4.1 订单查询</a></li>
+          <li><strong>订单退款：</strong>详见 <a href="#3-2-refund" className="text-primary underline underline-offset-4">4.2 订单退款</a></li>
+          <li><strong>异步通知：</strong>详见 <a href="#3-3-notify" className="text-primary underline underline-offset-4">4.3 异步通知</a></li>
         </ul>
       </div>
     ),
@@ -281,11 +281,11 @@ sign=$(echo -n "\${payload}\${SECRET}" | md5)  # 输出小写`}
         />
 
         <h3 id="2-6-others" className="text-base md:text-lg font-semibold text-foreground mt-6 md:mt-8 mb-3 md:mb-4">2.6 其他接口</h3>
-        <p className="text-muted-foreground mb-4">其他接口定义请参考 <a href="#3-common-services" className="text-primary underline underline-offset-4">3. 其他接口</a>。</p>
+        <p className="text-muted-foreground mb-4">其他接口定义请参考 <a href="#common-services" className="text-primary underline underline-offset-4">4. 其他接口</a>。</p>
         <ul className="list-disc pl-4 md:pl-5 space-y-2">
-          <li><strong>订单查询：</strong>详见 <a href="#3-1-order" className="text-primary underline underline-offset-4">3.1 订单查询</a></li>
-          <li><strong>订单退款：</strong>详见 <a href="#3-2-refund" className="text-primary underline underline-offset-4">3.2 订单退款</a></li>
-          <li><strong>异步通知：</strong>详见 <a href="#3-3-notify" className="text-primary underline underline-offset-4">3.3 异步通知</a></li>
+          <li><strong>订单查询：</strong>详见 <a href="#3-1-order" className="text-primary underline underline-offset-4">4.1 订单查询</a></li>
+          <li><strong>订单退款：</strong>详见 <a href="#3-2-refund" className="text-primary underline underline-offset-4">4.2 订单退款</a></li>
+          <li><strong>异步通知：</strong>详见 <a href="#3-3-notify" className="text-primary underline underline-offset-4">4.3 异步通知</a></li>
         </ul>
       </div>
     ),
@@ -299,15 +299,120 @@ sign=$(echo -n "\${payload}\${SECRET}" | md5)  # 输出小写`}
     ]
   },
   {
+    value: "mapp-payment",
+    title: "3. 微应用支付接入",
+    content: (
+      <div className="space-y-4 text-sm leading-relaxed">
+        <h3 id="mapp-payment-checkout" className="scroll-mt-24 text-base md:text-lg font-semibold text-foreground mt-6 md:mt-8 mb-3 md:mb-4">3.1 微应用收银台</h3>
+        <div className="divide-y divide-border/60 rounded-xl border border-border/60 bg-card/60">
+          <div className="grid gap-3 p-4 sm:p-5 lg:grid-cols-[10.5rem_minmax(0,1fr)] lg:gap-6">
+            <h4 id="mapp-payment-create-order" className="!m-0 flex scroll-mt-24 flex-wrap items-baseline gap-x-2 gap-y-1 font-semibold text-foreground lg:flex-col lg:items-start">
+              <span className="font-mono text-xs font-medium text-muted-foreground">3.1.1</span>{" "}
+              <span>签名建单</span>
+            </h4>
+            <ul className="!m-0 grid list-disc gap-2 pl-4 [&>li]:!m-0">
+              <li>
+                商户后端按 <a href="#1-3-auth-sign" className="text-primary underline underline-offset-4">1.3 鉴权与签名</a> 和{" "}
+                <a href="#1-4-submit" className="text-primary underline underline-offset-4">1.4 积分流转服务</a>，调用{" "}
+                <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">POST /epay/pay/submit.php</code> 建单。
+              </li>
+              <li>
+                关闭自动跳转，从 <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">302</code> 响应的{" "}
+                <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">Location</code> 读取{" "}
+                <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">order_no</code>，交给商户 Mapp。
+              </li>
+            </ul>
+          </div>
+
+          <div className="grid gap-3 p-4 sm:p-5 lg:grid-cols-[10.5rem_minmax(0,1fr)] lg:gap-6">
+            <h4 id="mapp-payment-open" className="!m-0 flex scroll-mt-24 flex-wrap items-baseline gap-x-2 gap-y-1 font-semibold text-foreground lg:flex-col lg:items-start">
+              <span className="font-mono text-xs font-medium text-muted-foreground">3.1.2</span>{" "}
+              <span>打开 Credit 收银台</span>
+            </h4>
+            <div className="grid min-w-0 gap-3">
+              <ul className="!m-0 grid list-disc gap-2 pl-4 [&>li]:!m-0">
+                <li>
+                  在 manifest 申请 <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">app.call</code> 和{" "}
+                  <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">launch.read</code>，在{" "}
+                  <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">calls</code> 声明 Credit Mapp ID。
+                </li>
+                <li>
+                  调用前按 <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">order_no</code> 持久化保存当前页面和参数。
+                  <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">return_app_id</code> 填商户自己的 Mapp ID。
+                </li>
+              </ul>
+              <CodeBlock
+                code={`await sdk.app.call(creditAppId, {
+  order_no: orderNo,
+  return_app_id: merchantAppId,
+});`}
+                language="typescript"
+                className="!my-0"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-3 p-4 sm:p-5 lg:grid-cols-[10.5rem_minmax(0,1fr)] lg:gap-6">
+            <h4 id="mapp-payment-return" className="!m-0 flex scroll-mt-24 flex-wrap items-baseline gap-x-2 gap-y-1 font-semibold text-foreground lg:flex-col lg:items-start">
+              <span className="font-mono text-xs font-medium text-muted-foreground">3.1.3</span>{" "}
+              <span>返回原页面并确认付款</span>
+            </h4>
+            <ul className="!m-0 grid list-disc gap-2 pl-4 [&>li]:!m-0">
+              <li>
+                Credit 通过 <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">sdk.app.return</code> 返回商户 Mapp，
+                带回 <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">order_no</code> 和{" "}
+                <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">result</code>。
+                结果为 <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">paid</code>（成功）、{" "}
+                <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">cancelled</code>（取消）或{" "}
+                <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">unknown</code>（待确认）。
+              </li>
+              <li>
+                商户 Mapp 启动时通过 <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">sdk.launch.getParameters()</code> 读取{" "}
+                <code className="whitespace-nowrap bg-muted px-1 rounded text-xs before:content-none after:content-none">query.order_no?.[0]</code> 和{" "}
+                <code className="whitespace-nowrap bg-muted px-1 rounded text-xs before:content-none after:content-none">query.result?.[0]</code>，按订单号恢复原页面。
+              </li>
+              <li>
+                商户后端按 <a href="#3-3-notify" className="text-primary underline underline-offset-4">4.3 异步通知</a> 验证{" "}
+                <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">notify_url</code> 回调，
+                或用 <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">out_trade_no</code> 按{" "}
+                <a href="#3-1-order" className="text-primary underline underline-offset-4">4.1 订单查询</a> 查单，确认付款后再发货或开通服务。
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 id="mapp-payment-link" className="scroll-mt-24 text-base md:text-lg font-semibold text-foreground mt-6 md:mt-8 mb-3 md:mb-4">3.2 网页支付链接</h3>
+        <p>商户可以在 Mapp 展示固定价格的商品，用 Credit 支付链接收款，无需自建后端或签名建单。</p>
+        <ol className="list-decimal pl-4 md:pl-5 space-y-2">
+          <li>在 Credit 后台「在线流转」选择应用，点击「创建服务」，填写服务名称和积分金额。创建后打开服务详情，点击「复制链接」。</li>
+          <li>
+            商户 Mapp 在 manifest 申请 <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">links.open</code> 权限，
+            在 <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">links</code> 中声明含{" "}
+            <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">token</code> 的完整链接，
+            并在商品的支付按钮调用 <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">sdk.links.open(url)</code>。
+          </li>
+          <li>
+            用户确认打开链接后，在新标签页的 Credit 网页收银台付款。付款成功后，网页会跳转到商户配置的{" "}
+            <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">redirect_uri</code>，可填商户 Mapp 的公开入口。
+          </li>
+        </ol>
+      </div>
+    ),
+    children: [
+      { value: "mapp-payment-checkout", title: "3.1 微应用收银台" },
+      { value: "mapp-payment-link", title: "3.2 网页支付链接" },
+    ]
+  },
+  {
     value: "common-services",
-    title: "3. 其他接口",
+    title: "4. 其他接口",
     content: (
       <div className="space-y-4 text-sm leading-relaxed">
         <div className="bg-muted/50 border border-border/50 rounded-lg px-3 py-2 mb-6">
           <p className="text-muted-foreground m-0">官方接口与易支付兼容接口公用接口。</p>
         </div>
 
-        <h3 id="3-1-order" className="text-base md:text-lg font-semibold text-foreground mt-6 md:mt-8 mb-3 md:mb-4">3.1 订单查询</h3>
+        <h3 id="3-1-order" className="scroll-mt-24 text-base md:text-lg font-semibold text-foreground mt-6 md:mt-8 mb-3 md:mb-4">4.1 订单查询</h3>
         <ul className="list-disc pl-4 md:pl-5 space-y-2 mb-6">
           <li><strong>方法：</strong>GET <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono before:content-none after:content-none">/epay/api.php</code></li>
           <li><strong>认证：</strong><code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono before:content-none after:content-none">pid</code> + <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono before:content-none after:content-none">key</code></li>
@@ -365,7 +470,7 @@ sign=$(echo -n "\${payload}\${SECRET}" | md5)  # 输出小写`}
         />
         <p className="text-muted-foreground text-xs"><strong className="text-foreground">补充：</strong><code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono before:content-none after:content-none">status</code> 1=成功，0=失败/处理中；不存在会返回 HTTP 404 且 <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono before:content-none after:content-none">{`{"code":-1,"msg":"服务不存在或已完成"}`}</code>。</p>
 
-        <h3 id="3-2-refund" className="text-base md:text-lg font-semibold text-foreground mt-6 md:mt-8 mb-3 md:mb-4">3.2 订单退款</h3>
+        <h3 id="3-2-refund" className="text-base md:text-lg font-semibold text-foreground mt-6 md:mt-8 mb-3 md:mb-4">4.2 订单退款</h3>
         <ul className="list-disc pl-4 md:pl-5 space-y-2 mb-6">
           <li><strong>方法：</strong>POST <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono before:content-none after:content-none">/epay/api.php</code></li>
           <li><strong>编码：</strong><code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono before:content-none after:content-none">application/json</code> 或 <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono before:content-none after:content-none">application/x-www-form-urlencoded</code></li>
@@ -416,7 +521,7 @@ sign=$(echo -n "\${payload}\${SECRET}" | md5)  # 输出小写`}
         <p className="text-muted-foreground text-xs"><strong className="text-foreground">常见失败：</strong>服务不存在/未认证、金额不合法（&lt;=0 或小数超过 2 位）。</p>
 
 
-        <h3 id="3-3-notify" className="text-base md:text-lg font-semibold text-foreground mt-6 md:mt-8 mb-3 md:mb-4">3.3 异步通知</h3>
+        <h3 id="3-3-notify" className="scroll-mt-24 text-base md:text-lg font-semibold text-foreground mt-6 md:mt-8 mb-3 md:mb-4">4.3 异步通知</h3>
         <ul className="list-disc pl-4 md:pl-5 space-y-2 mb-6">
           <li><strong>触发：</strong>认证成功后；失败自动重试，最多 5 次（单次 30s 超时）</li>
           <li><strong>目标：</strong>订单级 notify_url（如有）优先，否则回退到创建应用时设置的 notify_url</li>
@@ -469,7 +574,7 @@ sign=$(echo -n "\${payload}\${SECRET}" | md5)  # 输出小写`}
         </div>
         <p className="text-muted-foreground text-xs">应用需返回 HTTP 200 且响应体为 <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono before:content-none after:content-none">success</code>（大小写不敏感），否则视为失败并继续重试。</p>
 
-        <h3 id="3-4-distribute" className="text-base md:text-lg font-semibold text-foreground mt-6 md:mt-8 mb-3 md:mb-4">3.4 商户分发接口</h3>
+        <h3 id="3-4-distribute" className="text-base md:text-lg font-semibold text-foreground mt-6 md:mt-8 mb-3 md:mb-4">4.4 商户分发接口</h3>
         <ul className="list-disc pl-4 md:pl-5 space-y-2 mb-6">
           <li><strong>方法：</strong>POST <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono before:content-none after:content-none">/lpay/distribute</code></li>
           <li><strong>编码：</strong><code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono before:content-none after:content-none">application/json</code></li>
@@ -514,7 +619,7 @@ sign=$(echo -n "\${payload}\${SECRET}" | md5)  # 输出小写`}
         </DocsTable>
         <p className="text-muted-foreground text-xs"><strong className="text-foreground">成功响应：</strong><code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono before:content-none after:content-none">{`{"code":1, "data":{"trade_no":"...", "out_trade_no":"..."}}`}</code></p>
 
-        <h3 id="3-5-user-balance" className="text-base md:text-lg font-semibold text-foreground mt-6 md:mt-8 mb-3 md:mb-4">3.5 用户余额统计</h3>
+        <h3 id="3-5-user-balance" className="text-base md:text-lg font-semibold text-foreground mt-6 md:mt-8 mb-3 md:mb-4">4.5 用户余额统计</h3>
         <ul className="list-disc pl-4 md:pl-5 space-y-2 mb-6">
           <li><strong>方法：</strong>GET <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono before:content-none after:content-none">/api/v1/dashboard/stats/user-balance</code></li>
           <li><strong>认证：</strong>无需鉴权（公开接口）</li>
@@ -579,11 +684,11 @@ sign=$(echo -n "\${payload}\${SECRET}" | md5)  # 输出小写`}
       </div>
     ),
     children: [
-      { value: "3-1-order", title: "3.1 订单查询" },
-      { value: "3-2-refund", title: "3.2 订单退款" },
-      { value: "3-3-notify", title: "3.3 异步通知" },
-      { value: "3-4-distribute", title: "3.4 商户分发接口" },
-      { value: "3-5-user-balance", title: "3.5 用户余额统计" },
+      { value: "3-1-order", title: "4.1 订单查询" },
+      { value: "3-2-refund", title: "4.2 订单退款" },
+      { value: "3-3-notify", title: "4.3 异步通知" },
+      { value: "3-4-distribute", title: "4.4 商户分发接口" },
+      { value: "3-5-user-balance", title: "4.5 用户余额统计" },
     ]
   },
 ]
