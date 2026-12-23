@@ -95,7 +95,8 @@ type RefundOrderRequest struct {
 // @Accept x-www-form-urlencoded
 // @Produce json
 // @Param request body CreateOrderRequest true "request body"
-// @Success 200 {object} util.ResponseAny
+// @Success 302 "跳转至网页收银台"
+// @Header 302 {string} Location "包含收银台 order_no 的地址"
 // @Router /pay/submit.php [post]
 // @Router /pay/submit.php [get]
 func CreateMerchantOrder(c *gin.Context) {
@@ -445,6 +446,7 @@ func MerchantDistribute(c *gin.Context) {
 // @Param order_no query string true "订单号"
 // @Success 200 {object} util.ResponseAny
 // @Router /api/v1/merchant/payment/order [get]
+// @Router /api/v1/mapp/payment/order [get]
 func GetPaymentPageDetails(c *gin.Context) {
 	var req GetOrderRequest
 	if err := c.ShouldBindQuery(&req); err != nil {
@@ -520,6 +522,7 @@ func GetPaymentPageDetails(c *gin.Context) {
 // @Param request body PayOrderRequest true "支付订单请求"
 // @Success 200 {object} util.ResponseAny
 // @Router /api/v1/merchant/payment [post]
+// @Router /api/v1/mapp/payment [post]
 func PayMerchantOrder(c *gin.Context) {
 	var req PayOrderRequest
 	if err := c.ShouldBindJSON(&req); err != nil {

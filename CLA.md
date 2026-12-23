@@ -8,13 +8,13 @@
 
 1. **您拥有贡献内容的版权**：您确认您提交的代码、文档或其他内容是您原创的，或者您有权将其贡献给本项目。
 
-2. **您同意许可条款**：您同意将您的贡献按照本项目的 MIT 许可证进行许可。
+2. **您同意许可条款**：您同意将您的贡献按照本项目的 Apache 2.0 许可证进行许可。
 
 3. **您授予项目维护者权利**：您授予项目维护者和 linux.do 社区永久、全球、免版税、不可撤销的权利来使用、修改、分发您的贡献。
 
 ### 您的贡献将如何使用？
 
-- 您的贡献将根据 [MIT 许可证](LICENSE) 进行许可
+- 您的贡献将根据 [Apache 2.0 许可证](LICENSE) 进行许可
 - 您的贡献可能被修改、整合到项目中或重新分发
 - 您将在项目的贡献者名单中被适当地标识
 
@@ -32,13 +32,13 @@ A Contributor License Agreement (CLA) is a legal document that clarifies your ri
 
 1. **You own the copyright to your contributions**: You confirm that the code, documentation, or other content you submit is your original work or you have the right to contribute it to this project.
 
-2. **You agree to the license terms**: You agree to license your contributions under this project's MIT License.
+2. **You agree to the license terms**: You agree to license your contributions under this project's Apache License 2.0.
 
 3. **You grant rights to project maintainers**: You grant the project maintainers and linux.do community a perpetual, worldwide, royalty-free, irrevocable right to use, modify, and distribute your contributions.
 
 ### How will your contributions be used?
 
-- Your contributions will be licensed under the [MIT License](LICENSE)
+- Your contributions will be licensed under the [Apache License 2.0](LICENSE)
 - Your contributions may be modified, integrated into the project, or redistributed
 - You will be appropriately credited in the project's contributor list
 
@@ -50,6 +50,6 @@ When creating a Pull Request, please check the CLA agreement option in the PR de
 
 ## 许可证信息 (License Information)
 
-本项目使用 MIT 许可证。详情请查看 [LICENSE](LICENSE) 文件。
+本项目使用 Apache 2.0 许可证。详情请查看 [LICENSE](LICENSE) 文件。
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+This project is licensed under the Apache License 2.0. See the [LICENSE](LICENSE) file for details.
