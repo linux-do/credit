@@ -1,8 +1,8 @@
 {
   "format": 1,
-  "id": "",
+  "id": "01a2a22d-2336-7c45-9a1a-5976ac405b06",
   "name": "LINUX DO Credit",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "entry": "index.html",
   "script": "app.js",
   "style": "app.css",

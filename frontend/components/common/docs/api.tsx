@@ -300,10 +300,10 @@ sign=$(echo -n "\${payload}\${SECRET}" | md5)  # 输出小写`}
   },
   {
     value: "mapp-payment",
-    title: "3. 微应用支付接入",
+    title: "3. 微应用流转接入",
     content: (
       <div className="space-y-4 text-sm leading-relaxed">
-        <h3 id="mapp-payment-checkout" className="scroll-mt-24 text-base md:text-lg font-semibold text-foreground mt-6 md:mt-8 mb-3 md:mb-4">3.1 微应用收银台</h3>
+        <h3 id="mapp-payment-checkout" className="scroll-mt-24 text-base md:text-lg font-semibold text-foreground mt-6 md:mt-8 mb-3 md:mb-4">3.1 微应用内流转</h3>
         <div className="divide-y divide-border/60 rounded-xl border border-border/60 bg-card/60">
           <div className="grid gap-3 p-4 sm:p-5 lg:grid-cols-[10.5rem_minmax(0,1fr)] lg:gap-6">
             <h4 id="mapp-payment-create-order" className="!m-0 flex scroll-mt-24 flex-wrap items-baseline gap-x-2 gap-y-1 font-semibold text-foreground lg:flex-col lg:items-start">
@@ -327,14 +327,15 @@ sign=$(echo -n "\${payload}\${SECRET}" | md5)  # 输出小写`}
           <div className="grid gap-3 p-4 sm:p-5 lg:grid-cols-[10.5rem_minmax(0,1fr)] lg:gap-6">
             <h4 id="mapp-payment-open" className="!m-0 flex scroll-mt-24 flex-wrap items-baseline gap-x-2 gap-y-1 font-semibold text-foreground lg:flex-col lg:items-start">
               <span className="font-mono text-xs font-medium text-muted-foreground">3.1.2</span>{" "}
-              <span>打开 Credit 收银台</span>
+              <span>唤起 Credit 微应用</span>
             </h4>
             <div className="grid min-w-0 gap-3">
               <ul className="!m-0 grid list-disc gap-2 pl-4 [&>li]:!m-0">
                 <li>
-                  在 manifest 申请 <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">app.call</code> 和{" "}
-                  <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">launch.read</code>，在{" "}
-                  <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">calls</code> 声明 Credit Mapp ID。
+                  在商户 Mapp 的 <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">manifest.json</code> 中申请{" "}
+                  <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">app.call</code> 和{" "}
+                  <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">launch.read</code> 权限，将下方的 Credit Mapp ID 加入{" "}
+                  <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">calls</code> 数组。
                 </li>
                 <li>
                   调用前按 <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">order_no</code> 持久化保存当前页面和参数。
@@ -342,7 +343,7 @@ sign=$(echo -n "\${payload}\${SECRET}" | md5)  # 输出小写`}
                 </li>
               </ul>
               <CodeBlock
-                code={`await sdk.app.call(creditAppId, {
+                code={`await sdk.app.call("01a2a22d-2336-7c45-9a1a-5976ac405b06", {
   order_no: orderNo,
   return_app_id: merchantAppId,
 });`}
@@ -355,7 +356,7 @@ sign=$(echo -n "\${payload}\${SECRET}" | md5)  # 输出小写`}
           <div className="grid gap-3 p-4 sm:p-5 lg:grid-cols-[10.5rem_minmax(0,1fr)] lg:gap-6">
             <h4 id="mapp-payment-return" className="!m-0 flex scroll-mt-24 flex-wrap items-baseline gap-x-2 gap-y-1 font-semibold text-foreground lg:flex-col lg:items-start">
               <span className="font-mono text-xs font-medium text-muted-foreground">3.1.3</span>{" "}
-              <span>返回原页面并确认付款</span>
+              <span>返回原页面并确认结果</span>
             </h4>
             <ul className="!m-0 grid list-disc gap-2 pl-4 [&>li]:!m-0">
               <li>
@@ -375,32 +376,32 @@ sign=$(echo -n "\${payload}\${SECRET}" | md5)  # 输出小写`}
                 商户后端按 <a href="#3-3-notify" className="text-primary underline underline-offset-4">4.3 异步通知</a> 验证{" "}
                 <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">notify_url</code> 回调，
                 或用 <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">out_trade_no</code> 按{" "}
-                <a href="#3-1-order" className="text-primary underline underline-offset-4">4.1 订单查询</a> 查单，确认付款后再发货或开通服务。
+                <a href="#3-1-order" className="text-primary underline underline-offset-4">4.1 订单查询</a> 查单，确认积分流转成功后再提供相应服务。
               </li>
             </ul>
           </div>
         </div>
 
-        <h3 id="mapp-payment-link" className="scroll-mt-24 text-base md:text-lg font-semibold text-foreground mt-6 md:mt-8 mb-3 md:mb-4">3.2 网页支付链接</h3>
-        <p>商户可以在 Mapp 展示固定价格的商品，用 Credit 支付链接收款，无需自建后端或签名建单。</p>
+        <h3 id="mapp-payment-link" className="scroll-mt-24 text-base md:text-lg font-semibold text-foreground mt-6 md:mt-8 mb-3 md:mb-4">3.2 网页流转链接</h3>
+        <p>商户可以在 Mapp 展示固定价格的商品，通过 Credit 流转链接完成积分流转，无需自建后端或签名建单。</p>
         <ol className="list-decimal pl-4 md:pl-5 space-y-2">
-          <li>在 Credit 后台「在线流转」选择应用，点击「创建服务」，填写服务名称和积分金额。创建后打开服务详情，点击「复制链接」。</li>
+          <li>在 Credit 后台「在线流转」选择应用，点击「创建服务」，填写服务名称和积分数量。创建后打开服务详情，点击「复制链接」。</li>
           <li>
             商户 Mapp 在 manifest 申请 <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">links.open</code> 权限，
             在 <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">links</code> 中声明含{" "}
             <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">token</code> 的完整链接，
-            并在商品的支付按钮调用 <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">sdk.links.open(url)</code>。
+            并在商品的确认按钮调用 <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">sdk.links.open(url)</code>。
           </li>
           <li>
-            用户确认打开链接后，在新标签页的 Credit 网页收银台付款。付款成功后，网页会跳转到商户配置的{" "}
+            用户确认打开链接后，在新标签页打开 Credit 认证页面。认证成功后，网页会跳转到商户配置的{" "}
             <code className="bg-muted px-1 rounded text-xs before:content-none after:content-none">redirect_uri</code>，可填商户 Mapp 的公开入口。
           </li>
         </ol>
       </div>
     ),
     children: [
-      { value: "mapp-payment-checkout", title: "3.1 微应用收银台" },
-      { value: "mapp-payment-link", title: "3.2 网页支付链接" },
+      { value: "mapp-payment-checkout", title: "3.1 微应用内流转" },
+      { value: "mapp-payment-link", title: "3.2 网页流转链接" },
     ]
   },
   {

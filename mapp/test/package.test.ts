@@ -9,15 +9,28 @@ import { resolveManifest } from "../scripts/package.ts";
 const fixtureId = "01900000-0000-7000-8000-000000000000"; // test-only; never upload
 const template = JSON.parse(await readFile(new URL("../manifest.json", import.meta.url), "utf8")) as MiniAppManifest;
 
-test("an application ID is required and the manifest keeps minimal permissions", () => {
-  assert.throws(() => resolveManifest(template, undefined, undefined), /MINI_APP_ID/);
-  const manifest = resolveManifest(template, fixtureId, "1.2.3");
-  assert.equal(manifest.id, fixtureId);
-  assert.equal(manifest.version, "1.2.3");
+test("the default package uses the manifest ID, version and minimal permissions", () => {
+  const manifest = resolveManifest(template, undefined, undefined);
+  assert.equal(manifest.id, template.id);
+  assert.equal(manifest.version, template.version);
   assert.deepEqual(manifest.permissions, ["theme.read", "launch.read", "user.read", "network.request"]);
   assert.equal(manifest.endpoints?.paymentOrder.auth, "platform");
   assert.equal(manifest.endpoints?.payOrder.headers?.["X-Requested-With"], "XMLHttpRequest");
-  assert.equal(template.id, "");
+});
+
+test("package overrides do not change the original manifest ID or version", () => {
+  const { id, version } = template;
+  const manifest = resolveManifest(template, fixtureId, "1.2.3");
+  assert.equal(manifest.id, fixtureId);
+  assert.equal(manifest.version, "1.2.3");
+  assert.equal(template.id, id);
+  assert.equal(template.version, version);
+});
+
+test("an application ID is required when the manifest has none", () => {
+  const withoutId = { ...template, id: "" };
+  assert.throws(() => resolveManifest(withoutId, undefined, undefined), /MINI_APP_ID/);
+  assert.equal(resolveManifest(withoutId, fixtureId, undefined).id, fixtureId);
 });
 
 test("the sandbox package uses its own API origin and the same authenticated paths", () => {
@@ -56,7 +69,7 @@ test("official SDK accepts the runtime manifest and a body-only package", async 
   const outputDirectory = await mkdtemp(join(tmpdir(), "credit-mapp-pack-"));
   try {
     const result = await pack({
-      manifest: resolveManifest(template, fixtureId, "0.1.0"),
+      manifest: resolveManifest(template, undefined, undefined),
       files: {
         "index.html": await readFile(new URL("../src/template.html", import.meta.url)),
         "app.js": "(()=>{})();",
