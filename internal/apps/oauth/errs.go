@@ -30,4 +30,5 @@ const (
 	mappProfileMismatch    = "社区资料与登录账号不匹配"
 	mappTrustLevelInvalid  = "无法获取社区信任等级"
 	mappUserLoadFailed     = "读取或创建账号失败"
+	mappWebSignupRequired  = "请先前往 Credit 网页版开户"
 )

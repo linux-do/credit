@@ -22,6 +22,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/linux-do/credit/internal/common"
+	"github.com/linux-do/credit/internal/config"
 	"github.com/linux-do/credit/internal/db"
 	"github.com/linux-do/credit/internal/model"
 	"github.com/linux-do/credit/internal/otel_trace"
@@ -92,6 +93,11 @@ func MappUserRequired() gin.HandlerFunc {
 		err := user.GetByID(db.DB(ctx), userID)
 		status, message := http.StatusInternalServerError, mappUserLoadFailed
 		if errors.Is(err, gorm.ErrRecordNotFound) {
+			if !config.Config.Mapp.AutoRegister {
+				c.AbortWithStatusJSON(http.StatusForbidden, util.Err(mappWebSignupRequired))
+				return
+			}
+
 			var profile model.OAuthUserInfo
 			profile, err = mappLoginProfile(ctx, userID, c.Query("username"))
 			if err == nil {

@@ -36,6 +36,7 @@ type configModel struct {
 
 type mappConfig struct {
 	Enabled      bool   `mapstructure:"enabled"`
+	AutoRegister bool   `mapstructure:"auto_register"`
 	Issuer       string `mapstructure:"issuer"`
 	PublicOrigin string `mapstructure:"public_origin"`
 	AppID        string `mapstructure:"app_id"`
