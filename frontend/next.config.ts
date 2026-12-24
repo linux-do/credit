@@ -22,6 +22,11 @@ const nextConfig: NextConfig = {
         source: '/lpay/distribute',
         destination: `${ backendUrl }/pay/distribute`,
       },
+      // Credit 协议接口 - 预授权冻结
+      {
+        source: '/lpay/preauth/:path*',
+        destination: `${ backendUrl }/pay/preauth/:path*`,
+      },
       // 上传文件静态资源
       {
         source: '/f/:id',

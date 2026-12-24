@@ -30,7 +30,7 @@ import (
 type TransactionListRequest struct {
 	Page                int                       `json:"page" form:"page" binding:"min=1"`
 	PageSize            int                       `json:"page_size" form:"page_size" binding:"min=1,max=100"`
-	Types               []string                  `json:"types" form:"types" binding:"omitempty,dive,oneof=receive payment transfer community online test distribute red_envelope_send red_envelope_receive red_envelope_refund"`
+	Types               []string                  `json:"types" form:"types" binding:"omitempty,dive,oneof=receive payment transfer community online test distribute red_envelope_send red_envelope_receive red_envelope_refund preauth"`
 	Statuses            []string                  `json:"statuses" form:"statuses" binding:"omitempty,dive,oneof=success pending failed expired disputing refund refused"`
 	ClientID            string                    `json:"client_id" form:"client_id" binding:"omitempty"`
 	StartTime           *time.Time                `json:"startTime" form:"startTime" binding:"omitempty"`
@@ -130,8 +130,8 @@ func ListTransactions(c *gin.Context) {
 				// payment、transfer、test、red_envelope_send 类型：查询当前用户作为付款方的订单
 				conditions = append(conditions, "(orders.type = ? AND orders.payer_user_id = ?)")
 				args = append(args, orderType, user.ID)
-			case model.OrderTypeDistribute:
-				// distribute 类型：查询当前用户作为付款方或者收款方的订单
+			case model.OrderTypeDistribute, model.OrderTypePreAuth:
+				// distribute / preauth 类型：查询当前用户作为付款方或者收款方的订单
 				conditions = append(conditions, "((orders.type = ? AND orders.payer_user_id = ?) OR (orders.type = ? AND orders.payee_user_id = ?))")
 				args = append(args, orderType, user.ID, orderType, user.ID)
 			}

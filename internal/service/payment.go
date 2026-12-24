@@ -150,13 +150,26 @@ func GetTodayUsedAmount(db *gorm.DB, userID int64) (decimal.Decimal, error) {
 		Where("payer_user_id = ? AND status IN ? AND type IN ? AND trade_time >= ? AND trade_time < ?",
 			userID,
 			[]model.OrderStatus{model.OrderStatusSuccess, model.OrderStatusDisputing, model.OrderStatusRefused},
-			[]model.OrderType{model.OrderTypePayment, model.OrderTypeOnline, model.OrderTypeDistribute, model.OrderTypeTransfer},
+			[]model.OrderType{model.OrderTypePayment, model.OrderTypeOnline, model.OrderTypeDistribute, model.OrderTypeTransfer, model.OrderTypePreAuth},
 			todayStart,
 			todayEnd).
 		Select("COALESCE(SUM(amount), 0)").
 		Scan(&total).Error
+	if err != nil {
+		return decimal.Zero, err
+	}
 
-	return total, err
+	// 当日已冻结但尚未核销的预授权金额也计入当日额度，防止通过反复冻结绕过每日限额
+	var frozenToday decimal.Decimal
+	if err := db.Model(&model.PreAuthOrder{}).
+		Where("payer_user_id = ? AND status = ? AND is_test_mode = ? AND frozen_at >= ? AND frozen_at < ?",
+			userID, model.PreAuthStatusFrozen, false, todayStart, todayEnd).
+		Select("COALESCE(SUM(frozen_amount), 0)").
+		Scan(&frozenToday).Error; err != nil {
+		return decimal.Zero, err
+	}
+
+	return total.Add(frozenToday), nil
 }
 
 // CalculateFee 计算手续费和商户实收金额
@@ -170,7 +183,7 @@ func CalculateFee(amount decimal.Decimal, feeRate decimal.Decimal) (fee decimal.
 
 // RefundOrder 回滚订单资金并将订单置为已退款。调用方需要先在事务内锁定订单行。
 func RefundOrder(tx *gorm.DB, order *model.Order, merchantPayConfig *model.UserPayConfig) error {
-	if order.Type != model.OrderTypePayment && order.Type != model.OrderTypeOnline {
+	if order.Type != model.OrderTypePayment && order.Type != model.OrderTypeOnline && order.Type != model.OrderTypePreAuth {
 		return errors.New(RefundOrderTypeInvalid)
 	}
 

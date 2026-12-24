@@ -43,6 +43,7 @@ import (
 	"github.com/linux-do/credit/internal/util"
 
 	"github.com/linux-do/credit/internal/apps/payment"
+	"github.com/linux-do/credit/internal/apps/preauth"
 
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-contrib/sessions/redis"
@@ -115,6 +116,16 @@ func Serve() {
 	r.POST("/api.php", payment.RefundMerchantOrder)
 	// 商户分发接口
 	r.POST("/pay/distribute", payment.RequireMerchantAuth(), payment.MerchantDistribute)
+
+	// 商户预授权接口
+	preAuthMerchantRouter := r.Group("/pay/preauth")
+	preAuthMerchantRouter.Use(payment.RequireMerchantAuth())
+	{
+		preAuthMerchantRouter.POST("/create", preauth.CreatePreAuth)
+		preAuthMerchantRouter.GET("/query", preauth.QueryPreAuth)
+		preAuthMerchantRouter.POST("/capture", preauth.CapturePreAuth)
+		preAuthMerchantRouter.POST("/release", preauth.ReleasePreAuth)
+	}
 
 	// Serve files by ID
 	r.GET("/f/:id", upload.ServeFileByID)
@@ -204,6 +215,15 @@ func Serve() {
 			paymentRouter.Use(oauth.LoginRequired())
 			{
 				paymentRouter.POST("/transfer", payment.Transfer)
+			}
+
+			// PreAuth
+			preAuthRouter := apiV1Router.Group("/preauth")
+			preAuthRouter.Use(oauth.LoginRequired())
+			{
+				preAuthRouter.GET("/order", preauth.GetPreAuthPageDetails)
+				preAuthRouter.POST("/confirm", preauth.ConfirmPreAuth)
+				preAuthRouter.POST("/list", preauth.ListPreAuths)
 			}
 
 			// Red Envelope

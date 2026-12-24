@@ -120,7 +120,7 @@ func HandleAutoRefundSingleDispute(ctx context.Context, t *asynq.Task) error {
 				"id = ? AND status = ? AND type IN ?",
 				dispute.OrderID,
 				model.OrderStatusDisputing,
-				[]model.OrderType{model.OrderTypePayment, model.OrderTypeOnline},
+				[]model.OrderType{model.OrderTypePayment, model.OrderTypeOnline, model.OrderTypePreAuth},
 			).
 			First(&order).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {

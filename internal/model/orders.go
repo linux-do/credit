@@ -42,6 +42,7 @@ const (
 	OrderTypeRedEnvelopeSend    OrderType = "red_envelope_send"
 	OrderTypeRedEnvelopeReceive OrderType = "red_envelope_receive"
 	OrderTypeRedEnvelopeRefund  OrderType = "red_envelope_refund"
+	OrderTypePreAuth            OrderType = "preauth"
 )
 
 type OrderStatus string

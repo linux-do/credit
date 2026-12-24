@@ -34,7 +34,7 @@ import (
 type listOrdersRequest struct {
 	Page            int        `json:"page" binding:"min=1"`
 	PageSize        int        `json:"page_size" binding:"min=1,max=100"`
-	Types           []string   `json:"types" binding:"omitempty,dive,oneof=payment transfer community online test distribute red_envelope_send red_envelope_receive red_envelope_refund"`
+	Types           []string   `json:"types" binding:"omitempty,dive,oneof=payment transfer community online test distribute red_envelope_send red_envelope_receive red_envelope_refund preauth"`
 	Statuses        []string   `json:"statuses" binding:"omitempty,dive,oneof=success pending failed expired disputing refund refused"`
 	ClientID        string     `json:"client_id" binding:"omitempty,max=64"`
 	MerchantOrderNo string     `json:"merchant_order_no" binding:"omitempty,max=64"`

@@ -5,6 +5,7 @@ import { CountingNumber } from "@/components/animate-ui/primitives/texts/countin
 import { BalanceReport } from "@/components/common/balance/balance-report"
 import { BalanceSummary } from "@/components/common/balance/balance-summary"
 import { BalanceTable } from "@/components/common/balance/balance-table"
+import { PreAuthList } from "@/components/common/balance/preauth-list"
 import { useUser } from "@/contexts/user-context"
 
 /**
@@ -37,6 +38,11 @@ export function BalanceMain() {
           <section aria-labelledby="balance-summary-title">
             <h2 id="balance-summary-title" className="font-semibold mb-4">积分摘要</h2>
             <BalanceSummary />
+          </section>
+
+          <section aria-labelledby="preauth-records-title">
+            <h2 id="preauth-records-title" className="font-semibold mb-3">预授权冻结记录</h2>
+            <PreAuthList />
           </section>
 
           <section aria-labelledby="recent-activity-title">
