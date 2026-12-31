@@ -29,8 +29,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.26"
-          check-latest: true
+          go-version-file: go.mod
 
       # download Go modules
       - name: Download Go modules

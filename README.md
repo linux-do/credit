@@ -70,7 +70,7 @@ LINUX DO Credit is a credit service platform built for the Linux Do community, a
 
 ## 📋 Requirements
 
-- **Go** >= 1.26
+- **Go** >= 1.26.12
 - **Node.js** >= 18.0
 - **PostgreSQL** >= 18
 - **Redis** >= 6.0

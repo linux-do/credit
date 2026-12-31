@@ -70,7 +70,7 @@ LINUX DO Credit 是一个为 Linux Do 社区打造的积分服务平台，旨在
 
 ## 📋 环境要求
 
-- **Go** >= 1.26
+- **Go** >= 1.26.12
 - **Node.js** >= 18.0
 - **PostgreSQL** >= 18
 - **Redis** >= 6.0
