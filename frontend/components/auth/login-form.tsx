@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
+import { useLocalStorage } from "@/hooks/use-local-storage"
 import { toast } from "sonner"
 import { Spinner } from "@/components/ui/spinner"
 import { Button } from "@/components/ui/button"
@@ -45,25 +46,12 @@ export function LoginForm({
   ...props
 }: React.ComponentProps<"div">) {
   const [isLoading, setIsLoading] = useState(false)
-  const [hasAgreed, setHasAgreed] = useState(false)
+  const [agreement, setAgreement] = useLocalStorage("loginPromptAgreed")
+  const hasAgreed = agreement === "true"
   const controls = useAnimation()
 
-
-  useEffect(() => {
-    const agreed = localStorage.getItem("loginPromptAgreed") === "true"
-    if (agreed) {
-      setHasAgreed(true)
-    }
-  }, [])
-
   const handleAgreementChange = (checked: boolean | string) => {
-    const isChecked = checked === true
-    setHasAgreed(isChecked)
-    if (isChecked) {
-      localStorage.setItem("loginPromptAgreed", "true")
-    } else {
-      localStorage.removeItem("loginPromptAgreed")
-    }
+    setAgreement(checked === true ? "true" : null)
   }
 
   /* 处理登录 */

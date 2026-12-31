@@ -30,12 +30,9 @@ export function LoginPage() {
   const searchParams = useSearchParams()
 
   /* 处理OAuth回调 */
-  const [isProcessingCallback, setIsProcessingCallback] = useState(() => {
-    const state = searchParams.get('state')
-    const code = searchParams.get('code')
-    return !!(state && code)
-  })
-  const [isCheckingSession, setIsCheckingSession] = useState(() => !searchParams.get('state') || !searchParams.get('code'))
+  const isProcessingCallback = !!(searchParams.get('state') && searchParams.get('code'))
+  const [checkedParams, setCheckedParams] = useState<typeof searchParams | null>(null)
+  const isCheckingSession = !isProcessingCallback && checkedParams !== searchParams
 
   const [loginSuccess, setLoginSuccess] = useState(false)
   const [needsPayKeySetup, setNeedsPayKeySetup] = useState(false)
@@ -78,16 +75,11 @@ export function LoginPage() {
     const state = searchParams.get('state')
     const code = searchParams.get('code')
 
-    if (state && code) {
-      setIsCheckingSession(false)
-      return
-    }
+    if (state && code) return
 
     let cancelled = false
 
     const checkExistingSession = async () => {
-      setIsCheckingSession(true)
-
       try {
         const response = await fetch('/api/v1/oauth/user-info', {
           credentials: 'include',
@@ -111,7 +103,7 @@ export function LoginPage() {
         }
       } finally {
         if (!cancelled) {
-          setIsCheckingSession(false)
+          setCheckedParams(searchParams)
         }
       }
     }
@@ -130,7 +122,6 @@ export function LoginPage() {
       const code = searchParams.get('code')
 
       if (state && code) {
-        setIsProcessingCallback(true)
         try {
           await services.auth.handleCallback({ state, code })
 
@@ -149,7 +140,6 @@ export function LoginPage() {
         } catch (error) {
           console.error('OAuth callback error:', error)
           toast.error(error instanceof Error ? error.message : "登录失败，请重试")
-          setIsProcessingCallback(false)
           router.replace('/login')
         }
       }

@@ -79,45 +79,39 @@ export function UserProvider({ children }: { children: ReactNode }) {
     return PAY_LEVEL_LABELS[payLevel] || '未知'
   }, [])
 
-  /** 获取用户信息 */
-  const fetchUser = useCallback(async () => {
-    try {
-      setState(prev => ({ ...prev, loading: true, error: null }))
-      const user = await services.auth.getUserInfo()
-
-      // 公共账号绑定状态（失败不阻断用户信息展示）
-      let publicAccounts: PublicAccountsResponse | null = null
-      try {
-        publicAccounts = await services.user.getPublicAccounts()
-      } catch {
-        // 忽略绑定状态获取失败
+  /** 只有最新请求可以更新会话，避免较慢的旧请求覆盖登出或刷新结果。 */
+  const requestId = useRef<symbol | null>(null)
+  const fetchUser = useCallback(() => {
+    const id = Symbol()
+    requestId.current = id
+    return services.auth.getUserInfo().then(async user => {
+      if (requestId.current !== id) return
+      const publicAccounts = await services.user.getPublicAccounts().catch(() => null)
+      if (requestId.current === id) {
+        setState({ user, publicAccounts, loading: false, error: null })
       }
-
-      if (!isMountedRef.current) return
-
-      setState({ user, publicAccounts, loading: false, error: null })
-    } catch (error) {
-      if (!isMountedRef.current) return
-
+    }).catch(error => {
+      if (requestId.current !== id) return
       setState({
         user: null,
         publicAccounts: null,
         loading: false,
         error: error instanceof Error ? error.message : '获取用户信息失败',
       })
-    }
+    })
   }, [])
 
   /** 重新获取用户信息 */
   const refetch = useCallback(async () => {
+    setState(prev => ({ ...prev, loading: true, error: null }))
     await fetchUser()
   }, [fetchUser])
 
   /** 更新支付密码 */
   const updatePayKey = useCallback(async (payKey: string) => {
     await services.user.updatePayKey(payKey)
-    await fetchUser()
-  }, [fetchUser])
+    await refetch()
+  }, [refetch])
 
   /** 切换到已绑定的公共账号身份 */
   const switchPublicAccount = useCallback(async (publicUserId: string) => {
@@ -133,8 +127,9 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
       if (!isMountedRef.current) return
 
+      requestId.current = null
       setState({ user: null, publicAccounts: null, loading: false, error: null })
-      window.location.href = '/login'
+      window.location.assign(new URL('/login', window.location.origin))
     } catch (error) {
       if (!isMountedRef.current) {
         throw error
@@ -156,6 +151,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
     return () => {
       isMountedRef.current = false
+      requestId.current = null
     }
   }, [fetchUser])
 

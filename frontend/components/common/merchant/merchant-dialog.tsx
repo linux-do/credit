@@ -1,7 +1,8 @@
 "use client"
 
+import { useHydrated } from "@/hooks/use-hydrated"
 import * as React from "react"
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { toast } from "sonner"
 import { Info } from "lucide-react"
 import { Input } from "@/components/ui/input"
@@ -44,23 +45,9 @@ export function MerchantDialog({
 }: MerchantDialogProps) {
   const [open, setOpen] = useState(false)
   const [processing, setProcessing] = useState(false)
-  const [mounted, setMounted] = useState(false)
+  const mounted = useHydrated()
   const [showNotifyTooltip, setShowNotifyTooltip] = useState(false)
   const [tooltipSide, setTooltipSide] = useState<'top' | 'bottom'>('bottom')
-  const [formData, setFormData] = useState<CreateAPIKeyRequest | UpdateAPIKeyRequest>({
-    app_name: '',
-    app_homepage_url: '',
-    app_description: '',
-    redirect_uri: '',
-    notify_url: '',
-    public_key: '',
-    test_mode: false,
-  })
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
   /**
    * 获取初始表单数据
    */
@@ -86,12 +73,7 @@ export function MerchantDialog({
     }
   }, [mode, apiKey])
 
-  /**
-   * 初始化表单数据
-   */
-  useEffect(() => {
-    setFormData(getInitialFormData())
-  }, [getInitialFormData])
+  const [formData, setFormData] = useState(getInitialFormData)
 
   const isValidUrl = (url: string): boolean => {
     if (!url || url.trim() === '') return false

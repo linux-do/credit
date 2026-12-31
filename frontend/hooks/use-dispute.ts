@@ -28,32 +28,23 @@ export const useDisputeData = ({ fetchFn }: UseDisputeDataProps) => {
     fetchFnRef.current = fetchFn
   }, [fetchFn])
 
-  const fetchData = React.useCallback(async () => {
+  const fetchData = React.useCallback(() => {
     if (!user) return
-
-    try {
-      setLoading(true)
-      const result = await fetchFnRef.current({
-        page: 1,
-        page_size: DISPUTE_PAGE_SIZE,
-        status: 'disputing'
-      }).catch(() => ({ total: 0, disputes: [] }))
-
-      setDisputes({
-        count: result.total,
-        list: result.disputes
-      })
-    } catch (err) {
-      toast.error('获取争议数据失败', {
-        description: err instanceof Error ? err.message : '获取争议数据失败'
-      })
-    } finally {
-      setLoading(false)
-    }
+    return fetchFnRef.current({
+      page: 1,
+      page_size: DISPUTE_PAGE_SIZE,
+      status: 'disputing'
+    }).catch(() => ({ total: 0, disputes: [] }))
   }, [user])
 
   React.useEffect(() => {
-    fetchData()
+    let active = true
+    fetchData()?.then(result => {
+      if (!active) return
+      setDisputes({ count: result.total, list: result.disputes })
+      setLoading(false)
+    })
+    return () => { active = false }
   }, [fetchData])
 
   const handleRefresh = React.useCallback(async () => {
@@ -77,5 +68,5 @@ export const useDisputeData = ({ fetchFn }: UseDisputeDataProps) => {
     }
   }, [])
 
-  return { disputes, loading, handleRefresh, refetchData: fetchData }
+  return { disputes, loading, handleRefresh, refetchData: handleRefresh }
 }

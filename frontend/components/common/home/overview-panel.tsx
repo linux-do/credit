@@ -5,7 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/componen
 import { Eye, EyeOff } from "lucide-react"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { DisputeService, TransactionService, DashboardService } from "@/lib/services"
-import type { DisputeWithOrder, Order, DailyStatsItem, TopCustomer } from "@/lib/services"
+import { useAsyncData } from "@/hooks/use-async-data"
+import type { DisputeWithOrder, Order } from "@/lib/services"
 import { RefundReviewDialog, CancelDisputeDialog } from "@/components/common/general/table-data"
 import { CountingNumber } from '@/components/animate-ui/primitives/texts/counting-number'
 import { useDisputeData } from "@/hooks/use-dispute"
@@ -16,6 +17,29 @@ import { cn } from "@/lib/utils"
 import { Progress } from "@/components/ui/progress"
 
 import { Spinner } from "@/components/ui/spinner"
+
+const loadPayments = () => TransactionService.getTransactions({
+  page: 1,
+  page_size: 10,
+  types: ['payment'],
+  statuses: ['success']
+})
+
+const loadTopCustomers = () => DashboardService.getTopCustomers(7, 5)
+
+async function loadDailyStats() {
+  const data = await DashboardService.getDailyStats(7)
+  return data.map(stat => {
+    const income = parseFloat(stat.income || "0")
+    const expense = parseFloat(stat.expense || "0")
+    // 负收入计入支出，收入与支出卡片分别刷新。
+    return {
+      date: stat.date,
+      income: String(Math.max(0, income)),
+      expense: String(expense - Math.min(0, income)),
+    }
+  })
+}
 
 function AnimatedProgressBar({ value, className }: { value: number, className?: string }) {
   const [progress, setProgress] = React.useState(0)
@@ -43,6 +67,14 @@ interface OverviewCardProps {
   onViewAll?: () => void
   children: React.ReactNode
   className?: string
+}
+
+// 卡片加载完成时记录浏览器本地时间，避免把构建时间写入页面。
+function UpdatedTime() {
+  const [time] = React.useState(() =>
+    new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })
+  )
+  return time
 }
 
 function OverviewCard({
@@ -80,7 +112,7 @@ function OverviewCard({
       </CardContent>
       <CardFooter className="border-t h-8">
         <div className="flex items-center justify-between text-xs text-muted-foreground w-full">
-          <span>更新时间：{new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}</span>
+          <span>更新时间：{loading ? "--:--" : <UpdatedTime />}</span>
           {onViewAll && (
             <Button variant="link" className="h-4 px-0 text-xs text-blue-600" disabled={loading} onClick={onViewAll}>
               查看全部
@@ -204,31 +236,9 @@ const getStatusVariant = (status: string): "default" | "secondary" | "destructiv
  */
 function PaymentCard({ onViewAll }: { onViewAll: () => void }) {
   const [isHidden, setIsHidden] = React.useState(false)
-  const [payments, setPayments] = React.useState<Order[]>([])
-  const [loading, setLoading] = React.useState(true)
-  const [total, setTotal] = React.useState(0)
-
-  const fetchPayments = React.useCallback(async () => {
-    try {
-      setLoading(true)
-      const response = await TransactionService.getTransactions({
-        page: 1,
-        page_size: 10,
-        types: ['payment'],
-        statuses: ['success']
-      })
-      setPayments(response.orders)
-      setTotal(response.total)
-    } catch (error) {
-      console.error('Failed to fetch payments:', error)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  React.useEffect(() => {
-    fetchPayments()
-  }, [fetchPayments])
+  const { data, loading, refresh } = useAsyncData(loadPayments, console.error)
+  const payments = data?.orders ?? []
+  const total = data?.total ?? 0
 
   return (
 
@@ -236,7 +246,7 @@ function PaymentCard({ onViewAll }: { onViewAll: () => void }) {
       title="活动"
       titleExtra={loading ? '-' : <CountingNumber number={total} decimalPlaces={0} />}
       loading={loading}
-      onRefresh={fetchPayments}
+      onRefresh={refresh}
       onViewAll={onViewAll}
       action={
         <Button variant="ghost" size="icon" className="size-4" onClick={() => setIsHidden(!isHidden)}>
@@ -284,39 +294,7 @@ function PaymentCard({ onViewAll }: { onViewAll: () => void }) {
  * @returns 收入统计卡片
  */
 function IncomeStatsCard() {
-  const [stats, setStats] = React.useState<DailyStatsItem[]>([])
-  const [loading, setLoading] = React.useState(true)
-  const [days] = React.useState(7)
-
-  const fetchDailyStats = React.useCallback(async () => {
-    try {
-      setLoading(true)
-      const data = await DashboardService.getDailyStats(days)
-      //setStats(data)
-      const newStats: DailyStatsItem[] = []
-      data.forEach((stat, i) => {
-        let income = parseFloat(stat.income || "0");
-        if (income < 0) {
-          income = 0;
-        }
-        newStats[i] = {
-          date: stat.date,
-          income: String(income),
-          expense: stat.expense
-        }
-  });
-
-  setStats(newStats);
-    } catch (error) {
-      console.error('Failed to fetch daily stats:', error)
-    } finally {
-      setLoading(false)
-    }
-  }, [days])
-
-  React.useEffect(() => {
-    fetchDailyStats()
-  }, [fetchDailyStats])
+  const { data: stats = [], loading, refresh } = useAsyncData(loadDailyStats, console.error)
 
   // 计算总收入
   const totalIncome = stats.reduce((sum, stat) => sum + parseFloat(stat.income || '0'), 0)
@@ -337,7 +315,7 @@ function IncomeStatsCard() {
         </div>
       }
       loading={loading}
-      onRefresh={fetchDailyStats}
+      onRefresh={refresh}
     >
       {loading ? (
         <ScrollArea className="h-46 w-full">
@@ -397,40 +375,7 @@ function IncomeStatsCard() {
  * @returns 支出统计卡片
  */
 function ExpenseStatsCard() {
-  const [stats, setStats] = React.useState<DailyStatsItem[]>([])
-  const [loading, setLoading] = React.useState(true)
-  const [days] = React.useState(7)
-
-  const fetchDailyStats = React.useCallback(async () => {
-    try {
-      setLoading(true)
-      const data = await DashboardService.getDailyStats(days)
-      //setStats(data)
-      const newStats: DailyStatsItem[] = []
-      data.forEach((stat, i) => {
-        let income = parseFloat(stat.income || '0');
-        let expense = parseFloat(stat.expense || '0');
-        if (income < 0) {
-          expense = expense - income;
-          income = 0;
-        }
-        newStats[i] = {
-          date: stat.date,
-          income: String(income),
-          expense: String(expense),
-        }
-      })
-      setStats(newStats);
-    } catch (error) {
-      console.error('Failed to fetch daily stats:', error)
-    } finally {
-      setLoading(false)
-    }
-  }, [days])
-
-  React.useEffect(() => {
-    fetchDailyStats()
-  }, [fetchDailyStats])
+  const { data: stats = [], loading, refresh } = useAsyncData(loadDailyStats, console.error)
 
   /* 计算总支出 */
   const totalExpense = stats.reduce((sum, stat) => sum + parseFloat(stat.expense || '0'), 0)
@@ -451,7 +396,7 @@ function ExpenseStatsCard() {
         </div>
       }
       loading={loading}
-      onRefresh={fetchDailyStats}
+      onRefresh={refresh}
     >
       {loading ? (
         <ScrollArea className="h-46 w-full">
@@ -513,26 +458,7 @@ function ExpenseStatsCard() {
  * @returns Top 客户卡片
  */
 function TopCustomersCard() {
-  const [customers, setCustomers] = React.useState<TopCustomer[]>([])
-  const [loading, setLoading] = React.useState(true)
-  const [days] = React.useState(7)
-  const [limit] = React.useState(5)
-
-  const fetchTopCustomers = React.useCallback(async () => {
-    try {
-      setLoading(true)
-      const data = await DashboardService.getTopCustomers(days, limit)
-      setCustomers(data)
-    } catch (error) {
-      console.error('Failed to fetch top customers:', error)
-    } finally {
-      setLoading(false)
-    }
-  }, [days, limit])
-
-  React.useEffect(() => {
-    fetchTopCustomers()
-  }, [fetchTopCustomers])
+  const { data: customers = [], loading, refresh } = useAsyncData(loadTopCustomers, console.error)
 
   /* 找出最大金额用于显示进度条 */
   const maxAmount = customers && customers.length > 0
@@ -543,7 +469,7 @@ function TopCustomersCard() {
     <OverviewCard
       title="Top 客户统计"
       loading={loading}
-      onRefresh={fetchTopCustomers}
+      onRefresh={refresh}
     >
       <ScrollArea className="h-46">
         {loading ? (

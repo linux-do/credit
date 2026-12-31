@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import { useState } from "react"
 import {
   Dialog,
@@ -31,8 +30,17 @@ interface PasswordDialogProps {
  * 
  * 用于敏感操作前的二次确认
  */
-export function PasswordDialog({
-  isOpen,
+export function PasswordDialog(props: PasswordDialogProps) {
+  return (
+    <Dialog open={props.isOpen} onOpenChange={props.onOpenChange}>
+      <DialogContent className="w-xs sm:w-md">
+        <PasswordForm key={String(props.isOpen)} {...props} />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function PasswordForm({
   onOpenChange,
   onConfirm,
   loading = false,
@@ -47,72 +55,63 @@ export function PasswordDialog({
     }
   }
 
-  /* 当对话框关闭时重置密码*/
-  React.useEffect(() => {
-    if (!isOpen) {
-      setPassword("")
-    }
-  }, [isOpen])
-
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="w-xs sm:w-md">
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>
-            {description}
-          </DialogDescription>
-        </DialogHeader>
+    <>
+      <DialogHeader>
+        <DialogTitle>{title}</DialogTitle>
+        <DialogDescription>
+          {description}
+        </DialogDescription>
+      </DialogHeader>
 
-        <div className="py-2 flex justify-center">
-          <InputOTP
-            maxLength={6}
-            value={password}
-            onChange={setPassword}
-            disabled={loading}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && password.length === 6 && !loading) {
-                handleConfirm()
-              }
-            }}
-          >
-            <InputOTPGroup className="gap-2">
-              <InputOTPSlot index={0} className="w-10 h-10 text-base" />
-              <InputOTPSlot index={1} className="w-10 h-10 text-base" />
-              <InputOTPSlot index={2} className="w-10 h-10 text-base" />
-              <InputOTPSlot index={3} className="w-10 h-10 text-base" />
-              <InputOTPSlot index={4} className="w-10 h-10 text-base" />
-              <InputOTPSlot index={5} className="w-10 h-10 text-base" />
-            </InputOTPGroup>
-          </InputOTP>
-        </div>
+      <div className="py-2 flex justify-center">
+        <InputOTP
+          maxLength={6}
+          value={password}
+          onChange={setPassword}
+          disabled={loading}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && password.length === 6 && !loading) {
+              handleConfirm()
+            }
+          }}
+        >
+          <InputOTPGroup className="gap-2">
+            <InputOTPSlot index={0} className="w-10 h-10 text-base" />
+            <InputOTPSlot index={1} className="w-10 h-10 text-base" />
+            <InputOTPSlot index={2} className="w-10 h-10 text-base" />
+            <InputOTPSlot index={3} className="w-10 h-10 text-base" />
+            <InputOTPSlot index={4} className="w-10 h-10 text-base" />
+            <InputOTPSlot index={5} className="w-10 h-10 text-base" />
+          </InputOTPGroup>
+        </InputOTP>
+      </div>
 
-        <div className="flex justify-end gap-2 pt-2">
-          <Button
-            variant="ghost"
-            onClick={() => onOpenChange(false)}
-            disabled={loading}
-            className="h-8 text-xs"
-          >
-            取消
-          </Button>
-          <Button
-            type="button"
-            className="bg-primary hover:bg-primary/90 h-8 text-xs"
-            onClick={handleConfirm}
-            disabled={password.length !== 6 || loading}
-          >
-            {loading ? (
-              <>
-                <Spinner className="mr-2 h-4 w-4" />
-                验证中...
-              </>
-            ) : (
-              "确认"
-            )}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+      <div className="flex justify-end gap-2 pt-2">
+        <Button
+          variant="ghost"
+          onClick={() => onOpenChange(false)}
+          disabled={loading}
+          className="h-8 text-xs"
+        >
+          取消
+        </Button>
+        <Button
+          type="button"
+          className="bg-primary hover:bg-primary/90 h-8 text-xs"
+          onClick={handleConfirm}
+          disabled={password.length !== 6 || loading}
+        >
+          {loading ? (
+            <>
+              <Spinner className="mr-2 h-4 w-4" />
+              验证中...
+            </>
+          ) : (
+            "确认"
+          )}
+        </Button>
+      </div>
+    </>
   )
 }

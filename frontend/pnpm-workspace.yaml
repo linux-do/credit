@@ -1,0 +1,22 @@
+overrides:
+  'lodash@>=4.0.0 <4.18.1': 4.18.1
+  'flatted@<3.4.2': 3.4.2
+  'form-data@>=4.0.0 <4.0.6': 4.0.6
+  'js-yaml@>=4.0.0 <4.3.3': 4.3.3
+  'minimatch@>=3.0.0 <3.1.4': 3.1.4
+  'brace-expansion@>=1.0.0 <1.1.21': 1.1.21
+  'brace-expansion@>=2.0.0 <2.1.7': 2.1.7
+  'nanoid@>=3.0.0 <3.3.19': 3.3.19
+  'picomatch@>=2.0.0 <2.3.2': 2.3.2
+  'picomatch@>=4.0.0 <4.0.7': 4.0.7
+  'postcss@>=8.0.0 <8.5.23': 8.5.23
+  'follow-redirects@>=1.16.0 <1.16.2': 1.16.2
+  'source-map-js@<1.2.2': 1.2.2
+  'ajv@<6.14.0': 6.14.0
+  'fflate@>=0.8.0 <0.8.3': 0.8.3
+  'postcss-selector-parser@<7.1.8': 7.1.8
+  '@humanfs/node@<0.16.8': 0.16.8
+
+allowBuilds:
+  core-js: false
+  unrs-resolver: false

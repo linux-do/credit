@@ -1,6 +1,6 @@
 import * as React from "react"
 import Link from "next/link"
-import { useVirtualizer } from "@tanstack/react-virtual"
+import { useVirtualRows } from "@/hooks/use-virtual-rows"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { typeConfig, statusConfig } from "@/components/common/general/table-filter"
@@ -88,7 +88,7 @@ export const TransactionDataTable = React.memo(function TransactionDataTable({
 }) {
   const scrollAreaRef = React.useRef<HTMLDivElement>(null)
 
-  const rowVirtualizer = useVirtualizer({
+  const rowVirtualizer = useVirtualRows({
     count: transactions.length,
     getScrollElement: () => {
       if (!scrollAreaRef.current) return null
@@ -99,8 +99,8 @@ export const TransactionDataTable = React.memo(function TransactionDataTable({
     overscan: 5,
   })
 
-  const virtualItems = rowVirtualizer.getVirtualItems()
-  const totalSize = rowVirtualizer.getTotalSize()
+  const virtualItems = rowVirtualizer.items
+  const totalSize = rowVirtualizer.totalSize
   const paddingTop = virtualItems.length > 0 ? virtualItems[0].start : 0
   const paddingBottom = virtualItems.length > 0 ? totalSize - virtualItems[virtualItems.length - 1].end : 0
 

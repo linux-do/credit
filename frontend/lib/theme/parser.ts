@@ -3,7 +3,6 @@
 import fs from "fs/promises"
 import path from "path"
 import type { Theme } from "./types"
-import { THEME_CONFIG } from "./config"
 
 /**
  * 从 CSS 片段中解析 CSS 变量
@@ -29,7 +28,8 @@ function parseCSSVariables(cssSection: string): Record<string, string> {
  */
 export async function getAvailableThemes(): Promise<Theme[]> {
   try {
-    const styleDir = path.join(process.cwd(), THEME_CONFIG.styleDir)
+    // 使用静态路径，让 Turbopack 只追踪主题目录。
+    const styleDir = path.join(process.cwd(), "public", "style")
     const files = await fs.readdir(styleDir)
 
     const themes = await Promise.all(

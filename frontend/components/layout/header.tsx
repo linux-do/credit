@@ -1,6 +1,8 @@
 "use client"
 
-import { useState, useEffect, memo } from "react"
+import { useState, memo } from "react"
+import { useHydrated } from "@/hooks/use-hydrated"
+import { useLocalStorage } from "@/hooks/use-local-storage"
 import { AnimatePresence, motion } from "motion/react"
 import { Button } from "@/components/ui/button"
 import { Bell, Plus, Settings, Search, Moon, Sun, Maximize2, Minimize2 } from "lucide-react"
@@ -61,17 +63,10 @@ export function SiteHeader({ isFullWidth = false, onToggleFullWidth }: { isFullW
   const { user } = useUser()
   const { setTheme, resolvedTheme } = useTheme()
   const router = useRouter()
-  const [mounted, setMounted] = useState(false)
+  const mounted = useHydrated()
   const [searchOpen, setSearchOpen] = useState(false)
 
-  const [metaKey, setMetaKey] = useState("⌘")
-
-  useEffect(() => {
-    setMounted(true)
-    if (typeof navigator !== 'undefined' && !navigator.userAgent?.includes("Mac")) {
-      setMetaKey("Ctrl")
-    }
-  }, [])
+  const metaKey = mounted && !navigator.userAgent.includes("Mac") ? "Ctrl" : "⌘"
 
   return (
     <div className="flex flex-col w-full">
@@ -134,27 +129,18 @@ export function SiteHeader({ isFullWidth = false, onToggleFullWidth }: { isFullW
           </div>
         </div>
 
-        {mounted && <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />}
+        {mounted && <SearchDialog metaKey={metaKey} open={searchOpen} onOpenChange={setSearchOpen} />}
       </header>
     </div>
   )
 }
 
 function AppBanner() {
-  const [isVisible, setIsVisible] = useState(false)
-  const bannerKey = 'ldc-banner-dismissed-script'
+  const mounted = useHydrated()
+  const [dismissed, setDismissed] = useLocalStorage("ldc-banner-dismissed-script")
+  const isVisible = mounted && !dismissed
 
-  useEffect(() => {
-    const dismissed = localStorage.getItem(bannerKey)
-    if (!dismissed) {
-      setIsVisible(true)
-    }
-  }, [])
-
-  const handleDismiss = () => {
-    localStorage.setItem(bannerKey, 'true')
-    setIsVisible(false)
-  }
+  const handleDismiss = () => setDismissed("true")
 
   return (
     <AnimatePresence>

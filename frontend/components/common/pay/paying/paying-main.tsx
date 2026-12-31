@@ -11,20 +11,48 @@ import services from "@/lib/services"
 import type { GetMerchantOrderResponse } from "@/lib/services"
 
 
+/** 统一的服务错误处理函数 */
+const handleServiceError = (error: unknown, operation: string) => {
+  console.error(`${ operation }失败:`, error)
+
+  let errorMessage = `${ operation }失败`
+  if (error && typeof error === 'object' && 'message' in error) {
+    errorMessage = String(error.message)
+  }
+
+  const errorMap: Record<string, string> = {
+    '订单不存在': "此积分流转服务不存在或已过期",
+    '未登录': "请先登录后再进行认证",
+    '余额不足': "您的积分余额不足",
+    '安全密码': "安全密码错误",
+    '不能认证自己的订单': "不能认证自己创建的积分流转服务",
+    '每日限额': "已达到每日认证限额",
+    '已完成': "认证完成"
+  }
+
+  const userMessage = Object.entries(errorMap).find(([key]) =>
+    errorMessage.includes(key)
+  )?.[1] || errorMessage
+
+  toast.error(userMessage, { id: 'payment-error' })
+}
+
 /**
  * 积分认证主页面组件
  * 通过 order_no 查询订单信息并完成积分认证
  */
 export function PayingMain() {
-  /** 获取URL参数中的认证编号 */
-  const searchParams = useSearchParams()
+  const orderNo = useSearchParams().get('order_no')
+  return <OrderCheckout key={orderNo} encryptedOrderNo={orderNo} />
+}
+
+function OrderCheckout({ encryptedOrderNo }: { encryptedOrderNo: string | null }) {
   const router = useRouter()
-  const encryptedOrderNo = searchParams.get('order_no')
 
   /** 组件状态管理 */
   const [orderInfo, setOrderInfo] = useState<GetMerchantOrderResponse | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState(!encryptedOrderNo)
+  const loading = !orderInfo && !error
   const [paying, setPaying] = useState(false)
   const [payKey, setPayKey] = useState("")
   const [currentStep, setCurrentStep] = useState<'method' | 'pay'>('method')
@@ -45,69 +73,22 @@ export function PayingMain() {
     }
   }, [])
 
-  /** 统一的服务错误处理函数 */
-  const handleServiceError = (error: unknown, operation: string) => {
-    console.error(`${ operation }失败:`, error)
-
-    let errorMessage = `${ operation }失败`
-    if (error && typeof error === 'object' && 'message' in error) {
-      errorMessage = String(error.message)
-    }
-
-    const errorMap: Record<string, string> = {
-      '订单不存在': "此积分流转服务不存在或已过期",
-      '未登录': "请先登录后再进行认证",
-      '余额不足': "您的积分余额不足",
-      '安全密码': "安全密码错误",
-      '不能认证自己的订单': "不能认证自己创建的积分流转服务",
-      '每日限额': "已达到每日认证限额",
-      '已完成': "认证完成"
-    }
-
-    const userMessage = Object.entries(errorMap).find(([key]) =>
-      errorMessage.includes(key)
-    )?.[1] || errorMessage
-
-    toast.error(userMessage, { id: 'payment-error' })
-  }
-
-  /** 组件初始化时查询订单信息 */
   useEffect(() => {
-    if (encryptedOrderNo) {
-      setError(false)
-      handleQueryOrder(encryptedOrderNo)
-    } else {
-      setLoading(false)
-      setError(true)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [encryptedOrderNo])
-
-  /** 查询订单信息 */
-  const handleQueryOrder = async (queryOrderNo?: string) => {
-    const targetOrderNo = queryOrderNo || encryptedOrderNo
-    if (!targetOrderNo) {
-      toast.error("缺少认证编号", { id: 'missing-order-no' })
-      return
-    }
-
-    setLoading(true)
-    try {
-      const data = await services.merchant.getMerchantOrder({ order_no: targetOrderNo })
-      setOrderInfo(data)
-      setError(false)
-    } catch (error: unknown) {
+    if (!encryptedOrderNo) return
+    let active = true
+    services.merchant.getMerchantOrder({ order_no: encryptedOrderNo }).then(data => {
+      if (active) setOrderInfo(data)
+    }).catch(error => {
+      if (!active) return
       handleServiceError(error, "查询认证信息")
-      setOrderInfo(null)
       setError(true)
-    } finally {
-      setLoading(false)
-    }
-  }
+    })
+    return () => { active = false }
+  }, [encryptedOrderNo])
 
   /** 执行积分认证操作 */
   const handlePayOrder = async () => {
-    if (!orderInfo) return
+    if (!orderInfo || !encryptedOrderNo) return
 
     if (!payKey.trim()) {
       toast.error("请输入安全密码")
@@ -122,7 +103,7 @@ export function PayingMain() {
     setPaying(true)
     try {
       const freshOrderInfo = await services.merchant.getMerchantOrder({
-        order_no: encryptedOrderNo!
+        order_no: encryptedOrderNo
       })
 
       if (freshOrderInfo.order.status !== 'pending') {
@@ -132,7 +113,7 @@ export function PayingMain() {
       }
 
       await services.merchant.payMerchantOrder({
-        order_no: encryptedOrderNo!,
+        order_no: encryptedOrderNo,
         pay_key: payKey
       })
 

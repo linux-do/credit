@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useAsyncData } from "@/hooks/use-async-data"
 import Link from "next/link"
 import { toast } from "sonner"
 import { Eye, Layers, Loader2, ReceiptText, RotateCw, Search, Undo2 } from "lucide-react"
@@ -98,8 +99,6 @@ function userInitial(username?: string) {
 }
 
 export function OrdersManager() {
-  const [orders, setOrders] = React.useState<AdminOrder[]>([])
-  const [total, setTotal] = React.useState(0)
   const [page, setPage] = React.useState(1)
   const [pageSize, setPageSize] = React.useState(20)
   const [selectedTypes, setSelectedTypes] = React.useState<AdminOrderType[]>(DEFAULT_SELECTED_TYPES)
@@ -108,15 +107,12 @@ export function OrdersManager() {
   const [draftSearchValues, setDraftSearchValues] = React.useState<SearchValues>(EMPTY_SEARCH)
   const [selectedQuickSelection, setSelectedQuickSelection] = React.useState<string | null>(null)
   const [selectedTimeRange, setSelectedTimeRange] = React.useState<{ from: Date; to: Date } | null>(null)
-  const [loading, setLoading] = React.useState(false)
-  const [error, setError] = React.useState<Error | null>(null)
   const [selectedOrder, setSelectedOrder] = React.useState<AdminOrder | null>(null)
   const [disputeOrder, setDisputeOrder] = React.useState<AdminOrder | null>(null)
   const [refundOrder, setRefundOrder] = React.useState<AdminOrder | null>(null)
   const [refundRemark, setRefundRemark] = React.useState("")
   const [refunding, setRefunding] = React.useState(false)
 
-  const totalPages = Math.max(1, Math.ceil(total / pageSize))
   const hasSearchValues = Object.values(searchValues).some(Boolean)
   const hasDateFilter = Boolean(selectedQuickSelection || selectedTimeRange)
 
@@ -135,25 +131,11 @@ export function OrdersManager() {
     payee_username: searchValues.payee_username || undefined,
   }), [pageSize, searchValues, selectedQuickSelection, selectedStatuses, selectedTimeRange, selectedTypes])
 
-  const fetchOrders = React.useCallback(async (targetPage: number) => {
-    try {
-      setLoading(true)
-      setError(null)
-      const response = await AdminService.listOrders(buildRequest(targetPage))
-      setOrders(response.orders)
-      setTotal(response.total)
-      setPage(response.page)
-      setPageSize(response.page_size)
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error("加载订单列表失败"))
-    } finally {
-      setLoading(false)
-    }
-  }, [buildRequest])
-
-  React.useEffect(() => {
-    fetchOrders(1)
-  }, [fetchOrders])
+  const request = React.useCallback(() => AdminService.listOrders(buildRequest(page)), [buildRequest, page])
+  const { data, error, loading, refresh } = useAsyncData(request)
+  const orders = data?.orders ?? []
+  const total = data?.total ?? 0
+  const totalPages = Math.max(1, Math.ceil(total / pageSize))
 
   const handleApplySearch = () => {
     setSearchValues({ ...draftSearchValues })
@@ -183,7 +165,7 @@ export function OrdersManager() {
       })
       setRefundOrder(null)
       setRefundRemark("")
-      await fetchOrders(page)
+      refresh()
     } catch (err) {
       toast.error("退回失败", {
         description: err instanceof Error ? err.message : "未知错误",
@@ -209,15 +191,12 @@ export function OrdersManager() {
         totalPages={totalPages}
         total={total}
         pageSize={pageSize}
-        onPageChange={(targetPage) => {
-          setPage(targetPage)
-          fetchOrders(targetPage)
-        }}
+        onPageChange={setPage}
         onPageSizeChange={(size) => {
           setPageSize(size)
           setPage(1)
         }}
-        onRefresh={() => fetchOrders(page)}
+        onRefresh={refresh}
         loading={loading}
       >
         <OrderSearchFilter
@@ -265,7 +244,7 @@ export function OrdersManager() {
 
       {error ? (
         <div className="p-8 border border-dashed rounded-lg">
-          <ErrorInline error={error} onRetry={() => fetchOrders(page)} className="justify-center" />
+          <ErrorInline error={error} onRetry={refresh} className="justify-center" />
         </div>
       ) : loading && orders.length === 0 ? (
         <LoadingStateWithBorder icon={ReceiptText} description="加载订单列表中..." />

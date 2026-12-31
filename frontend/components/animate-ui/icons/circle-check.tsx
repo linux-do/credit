@@ -4,7 +4,7 @@ import * as React from 'react';
 import { motion, type Variants } from 'motion/react';
 
 import {
-  getVariants,
+  useVariants,
   useAnimateIconContext,
   IconWrapper,
   type IconProps,
@@ -36,7 +36,7 @@ const animations = {
 
 function IconComponent({ size, ...props }: CircleCheckProps) {
   const { controls } = useAnimateIconContext();
-  const variants = getVariants(animations);
+  const variants = useVariants(animations);
 
   return (
     <motion.svg

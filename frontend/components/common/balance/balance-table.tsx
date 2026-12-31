@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useHydrated } from "@/hooks/use-hydrated"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { TransactionTableList } from "@/components/common/general/table-data"
 import { TransactionProvider, useTransaction } from "@/contexts/transaction-context"
@@ -61,16 +62,13 @@ function getTimeRange() {
  * 显示不同类型的积分余额活动记录,支持多标签切换和分页加载
  */
 export function BalanceTable() {
+  const hydrated = useHydrated()
+  return hydrated ? <BalanceTabs /> : null
+}
+
+function BalanceTabs() {
   const [activeTab, setActiveTab] = React.useState<OrderType | "all">("all")
-  const [timeRange, setTimeRange] = React.useState<{ startTime: string; endTime: string } | null>(null)
-
-  React.useEffect(() => {
-    setTimeRange(getTimeRange())
-  }, [])
-
-  if (!timeRange) {
-    return null
-  }
+  const [timeRange] = React.useState(getTimeRange)
 
   return (
     <div>
@@ -131,8 +129,7 @@ const TransactionList = React.memo(function TransactionList({ type }: { type?: O
       startTime: lastParams.startTime,
       endTime: lastParams.endTime,
     })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [type])
+  }, [type, fetchTransactions, lastParams.startTime, lastParams.endTime])
 
   return (
     <TransactionTableList

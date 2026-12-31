@@ -27,8 +27,6 @@ export interface Theme {
  * 主题系统配置
  */
 export interface ThemeConfig {
-  /** CSS 样式文件所在目录 */
-  styleDir: string
   /** 主题 ID 在 localStorage 中的存储键名 */
   storageKey: string
 }

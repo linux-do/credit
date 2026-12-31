@@ -45,19 +45,27 @@ export function BindPublicAccountButton({
   const [pending, setPending] = useState(false)
 
   // 打开对话框时加载公共账号列表并初始化勾选状态
+  const handleOpenChange = (next: boolean) => {
+    if (next) {
+      setLoadingList(true)
+      setSelectedIds(boundPublicAccountIds)
+    }
+    setOpen(next)
+  }
+
   useEffect(() => {
     if (!open) return
-    setLoadingList(true)
-    setSelectedIds(boundPublicAccountIds)
+    let active = true
     AdminService.listPublicAccounts()
-      .then((res) => setPublicAccounts(res.users))
+      .then((res) => { if (active) setPublicAccounts(res.users) })
       .catch((err) => {
+        if (!active) return
         toast.error("加载公共账号列表失败", {
           description: err instanceof Error ? err.message : "未知错误",
         })
       })
-      .finally(() => setLoadingList(false))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+      .finally(() => { if (active) setLoadingList(false) })
+    return () => { active = false }
   }, [open])
 
   const toggleAccount = (id: string, checked: boolean) => {
@@ -83,7 +91,7 @@ export function BindPublicAccountButton({
   const boundCount = boundPublicAccountIds.length
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <TooltipProvider delayDuration={0}>
         <Tooltip>
           <TooltipTrigger asChild>

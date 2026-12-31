@@ -1,6 +1,7 @@
 
 import * as React from "react"
-import { useState, useEffect } from "react"
+import { useState } from "react"
+import { useAsyncData } from "@/hooks/use-async-data"
 import { toast } from "sonner"
 import { TablePagination, FilterSelect } from "@/components/common/general/table-filter"
 import { Inbox, ListRestart, Gift, Coins, Check, Copy, ExternalLink } from "lucide-react"
@@ -39,45 +40,25 @@ export function ListData({
   const [activeTab, setActiveTab] = useState<string>(defaultTab || tabs[0]?.value)
 
   /* 数据状态 */
-  const [items, setItems] = useState<RedEnvelope[]>([])
-  const [total, setTotal] = useState(0)
-  const [loading, setLoading] = useState(false)
-  const [page, setPage] = useState(1)
-  const [currentPageSize, setCurrentPageSize] = useState(pageSize)
+  const [pagination, setPagination] = useState({ page: 1, size: pageSize, refreshTrigger })
+  if (pagination.refreshTrigger !== refreshTrigger) {
+    setPagination({ ...pagination, page: 1, refreshTrigger })
+  }
+  const { page, size: currentPageSize } = pagination
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const request = React.useCallback(() => fetchData({
+    page: pagination.page, page_size: pagination.size, type: activeTab,
+  }), [activeTab, pagination, fetchData])
 
-  /* 缓存页码 */
-  const loadData = async (type: string, p: number, s: number) => {
-    setLoading(true)
-    try {
-      const result = await fetchData({ page: p, page_size: s, type })
-      setItems(result.list)
-      setTotal(result.total)
-    } catch (error) {
-      toast.error('加载数据失败')
-      console.error(error)
-    } finally {
-      setLoading(false)
-    }
-  }
+  const { data, loading, refresh } = useAsyncData(request, error => {
+    toast.error('加载数据失败')
+    console.error(error)
+  })
+  const items = data?.list ?? []
+  const total = data?.total ?? 0
 
-  /* 初始加载和Tab切换 */
-  useEffect(() => {
-    setPage(1)
-    loadData(activeTab, 1, currentPageSize)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, refreshTrigger])
-
-  const handlePageChange = (p: number) => {
-    setPage(p)
-    loadData(activeTab, p, currentPageSize)
-  }
-
-  const handlePageSizeChange = (s: number) => {
-    setCurrentPageSize(s)
-    setPage(1)
-    loadData(activeTab, 1, s)
-  }
+  const handlePageChange = (page: number) => setPagination(prev => ({ ...prev, page }))
+  const handlePageSizeChange = (size: number) => setPagination({ page: 1, size, refreshTrigger })
 
   const totalPages = Math.ceil(total / currentPageSize)
 
@@ -131,7 +112,10 @@ export function ListData({
               ...acc,
               [tab.value]: { label: tab.label, color: tab.color }
             }), {})}
-            onToggleValue={(v) => setActiveTab(v)}
+            onToggleValue={(v) => {
+              setActiveTab(v)
+              handlePageChange(1)
+            }}
           />
         </div>
 
@@ -142,7 +126,7 @@ export function ListData({
           pageSize={currentPageSize}
           onPageChange={handlePageChange}
           onPageSizeChange={handlePageSizeChange}
-          onRefresh={() => loadData(activeTab, page, currentPageSize)}
+          onRefresh={refresh}
           loading={loading}
         />
       </div>

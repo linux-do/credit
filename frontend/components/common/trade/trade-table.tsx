@@ -56,7 +56,12 @@ function TransactionList({ initialType }: { initialType?: OrderType }) {
     clearCacheAndRefresh,
   } = useTransaction()
 
-  const [selectedTypes, setSelectedTypes] = React.useState<OrderType[]>(initialType ? [initialType] : [])
+  const [typeFilter, setTypeFilter] = React.useState({ initialType, types: initialType ? [initialType] : [] })
+  if (typeFilter.initialType !== initialType) {
+    setTypeFilter({ initialType, types: initialType ? [initialType] : [] })
+  }
+  const selectedTypes = typeFilter.types
+  const setSelectedTypes = (types: OrderType[]) => setTypeFilter({ initialType, types })
   const [selectedStatus, setSelectedStatus] = React.useState<DisplayOrderStatus | null>(null)
   const [selectedQuickSelection, setSelectedQuickSelection] = React.useState<string | null>("最近 1 个月")
   const [dateRange, setDateRange] = React.useState<{ from: Date; to: Date } | null>(getDefaultDateRange)
@@ -96,15 +101,6 @@ function TransactionList({ initialType }: { initialType?: OrderType }) {
   React.useEffect(() => {
     fetchTransactions(buildQueryParams(1))
   }, [buildQueryParams, fetchTransactions])
-
-  /* 当initialType改变时，更新筛选状态 */
-  React.useEffect(() => {
-    if (initialType) {
-      setSelectedTypes([initialType])
-    } else {
-      setSelectedTypes([])
-    }
-  }, [initialType])
 
   return (
     <div className="flex flex-col space-y-4">

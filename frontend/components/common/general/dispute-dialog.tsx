@@ -238,7 +238,7 @@ export function OrderDetailDialog({ order }: { order: Order }) {
                   <div
                     key={i}
                     className="bg-foreground w-[2px]"
-                    style={{ height: `${ Math.max(40, Math.random() * 100) }%` }}
+                    style={{ height: `${ 40 + ((i * 37 + i * i) % 61) }%` }}
                   />
                 ))}
               </div>
