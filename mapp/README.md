@@ -11,9 +11,11 @@
 ### 前置要求
 
 - Node.js 24
-- Corepack 和 pnpm 10
+- Corepack 和 pnpm 11.29.2
 
 ### 安装与运行
+
+小程序独立维护 `mapp/pnpm-lock.yaml`。依赖版本覆盖和 Radix Scroll Area、Sonner 的样式补丁在 `mapp/pnpm-workspace.yaml` 中配置，补丁文件位于 `mapp/patches/`。
 
 ```bash
 cd mapp
