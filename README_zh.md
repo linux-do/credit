@@ -71,10 +71,10 @@ LINUX DO Credit 是一个为 Linux Do 社区打造的积分服务平台，旨在
 ## 📋 环境要求
 
 - **Go** >= 1.26.12
-- **Node.js** >= 18.0
+- **Node.js** 24（推荐）
 - **PostgreSQL** >= 18
 - **Redis** >= 6.0
-- **pnpm** >= 8.0 (推荐)
+- **pnpm** 11.29.2（通过 mise 或 Corepack 使用）
 
 ## 🚀 快速开始
 
@@ -126,10 +126,10 @@ go run main.go api
 cd frontend
 
 # 安装依赖
-pnpm install
+corepack pnpm install --frozen-lockfile
 
 # 启动开发服务器
-pnpm dev
+corepack pnpm dev
 ```
 
 ### 6. 访问应用
@@ -192,17 +192,16 @@ make tidy
 cd frontend
 
 # 开发模式（使用 Turbopack）
-pnpm dev
+corepack pnpm dev
 
 # 构建生产版本
-pnpm build
+corepack pnpm build
 
 # 启动生产服务
-pnpm start
+corepack pnpm start
 
-# 代码检查和格式化
-pnpm lint
-pnpm format
+# 代码检查
+corepack pnpm lint
 ```
 
 ## 📚 API 文档
@@ -221,7 +220,8 @@ go test ./...
 
 # 前端测试
 cd frontend
-pnpm test
+corepack pnpm lint
+corepack pnpm exec tsc --noEmit
 ```
 
 ## 🚀 部署
@@ -240,7 +240,7 @@ docker run -d -p 8000:8000 linux-do-credit
 
 1. 构建前端资源：
    ```bash
-   cd frontend && pnpm build
+   cd frontend && corepack pnpm build
    ```
 
 2. 编译后端程序：

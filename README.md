@@ -71,10 +71,10 @@ LINUX DO Credit is a credit service platform built for the Linux Do community, a
 ## 📋 Requirements
 
 - **Go** >= 1.26.12
-- **Node.js** >= 18.0
+- **Node.js** 24 (recommended)
 - **PostgreSQL** >= 18
 - **Redis** >= 6.0
-- **pnpm** >= 8.0 (Recommended)
+- **pnpm** 11.29.2 (via mise or Corepack)
 
 ## 🚀 Quick Start
 
@@ -126,10 +126,10 @@ go run main.go api
 cd frontend
 
 # Install dependencies
-pnpm install
+corepack pnpm install --frozen-lockfile
 
 # Start development server
-pnpm dev
+corepack pnpm dev
 ```
 
 ### 6. Access Application
@@ -192,17 +192,16 @@ make tidy
 cd frontend
 
 # Development mode (using Turbopack)
-pnpm dev
+corepack pnpm dev
 
 # Build production version
-pnpm build
+corepack pnpm build
 
 # Start production service
-pnpm start
+corepack pnpm start
 
-# Lint and format code
-pnpm lint
-pnpm format
+# Lint the frontend
+corepack pnpm lint
 ```
 
 ## 📚 API Documentation
@@ -221,7 +220,8 @@ go test ./...
 
 # Frontend testing
 cd frontend
-pnpm test
+corepack pnpm lint
+corepack pnpm exec tsc --noEmit
 ```
 
 ## 🚀 Deployment
@@ -240,7 +240,7 @@ docker run -d -p 8000:8000 linux-do-credit
 
 1. Build frontend resources:
    ```bash
-   cd frontend && pnpm build
+   cd frontend && corepack pnpm build
    ```
 
 2. Compile backend program:

@@ -1,15 +1,19 @@
 # ---- base stage ----
-# node 版本与 mise.toml / CI workflows 保持一致；Node 25+ 已移除 corepack，
-# 升级到更高版本时需把下面的 corepack 换成 npm i -g pnpm@10.10.0
 FROM node:24-alpine AS base
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 
-RUN corepack enable && corepack prepare pnpm@10.10.0 --activate
+WORKDIR /app
+COPY package.json ./
+# 构建和运行阶段都使用 packageManager 指定的 pnpm 版本和校验值。
+RUN corepack enable && corepack install
 
 # ---- build stage ----
 FROM base AS builder
+
+COPY pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
 
 ENV NODE_ENV=production
 ENV NEXT_PUBLIC_LINUX_DO_CREDIT_BACKEND_URL=https://build-placeholder.invalid
@@ -19,12 +23,6 @@ ENV LINUX_DO_CREDIT_BACKEND_URL=https://build-placeholder-2.invalid
 
 ARG VERSION=""
 ARG BUILD_DATE=""
-
-WORKDIR /app
-
-COPY package.json pnpm-lock.yaml ./
-
-RUN pnpm install --frozen-lockfile
 
 COPY . .
 
@@ -43,8 +41,6 @@ RUN grep -rl \
 
 # ---- runner stage ----
 FROM base AS runner
-
-WORKDIR /app
 
 COPY --from=builder /app .
 
