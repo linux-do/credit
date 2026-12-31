@@ -43,9 +43,10 @@ export const DeveloperSection = React.memo(function DeveloperSection({ className
 
   return (
     <section className={cn("relative z-10 w-full min-h-screen flex items-center justify-center px-6 overflow-hidden", className)}>
-      <div className="absolute inset-0 pointer-events-none">
+      {/* 先将光晕与页面底色合成，再改变外层透明度，复用模糊结果并避免透明边缘偏色。 */}
+      <div className="absolute inset-0 pointer-events-none bg-background animate-pulse">
         <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,black_20%,black_80%,transparent)]">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] max-w-[90vw] max-h-[90vh] bg-purple-500/10 rounded-full blur-[120px] animate-pulse" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] max-w-[90vw] max-h-[90vh] bg-purple-500/10 rounded-full blur-[120px]" />
         </div>
       </div>
       <div className="container mx-auto max-w-7xl grid lg:grid-cols-2 gap-12 lg:gap-20 items-center relative z-10">
@@ -57,7 +58,7 @@ export const DeveloperSection = React.memo(function DeveloperSection({ className
           transition={{ duration: 0.8 }}
           className="order-2 lg:order-1 relative"
         >
-          <div className="relative overflow-hidden rounded-xl border border-white/20 bg-black backdrop-blur-xl shadow-2xl max-w-full">
+          <div className="relative overflow-hidden rounded-xl border border-white/20 bg-black shadow-2xl max-w-full">
             <div className="flex items-center px-4 py-3 border-b border-white/20 w-full">
               <div className="flex-1 flex gap-2">
                 <div className="w-3 h-3 rounded-full bg-[#ff5f56]" />

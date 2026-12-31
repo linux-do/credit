@@ -1,6 +1,6 @@
 import * as React from "react";
 import Link from "next/link";
-import { motion } from "motion/react";
+import { motion, useInView } from "motion/react";
 import { ArrowRight, Zap, Shield, Globe, CreditCard, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -14,17 +14,22 @@ export interface HeroSectionProps {
  * Hero Section - 首页 Hero 展示
  */
 export const HeroSection = React.memo(function HeroSection({ className }: HeroSectionProps) {
+  const previewRef = React.useRef<HTMLDivElement>(null);
+  const previewVisible = useInView(previewRef);
   const [balance, setBalance] = React.useState(12450.0);
   const [income, setIncome] = React.useState(240.0);
 
   React.useEffect(() => {
+    if (!previewVisible) return;
+
     const interval = setInterval(() => {
+      if (document.hidden) return;
       setBalance(Math.random() * (65123.45 - (-65)) + (-65));
       setIncome(Math.random() * (656.56 - (-65.65)) + (-65.65));
     }, 6565);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [previewVisible]);
 
   return (
     <section className={cn("w-full", className)}>
@@ -117,7 +122,7 @@ export const HeroSection = React.memo(function HeroSection({ className }: HeroSe
             </motion.div>
           </div>
 
-          <div className="hidden lg:block relative h-full min-h-[500px] w-full">
+          <div ref={previewRef} className="hidden lg:block relative h-full min-h-[500px] w-full">
             <motion.div
               initial={{ opacity: 0, x: 50, rotate: -5 }}
               whileInView={{ opacity: 1, x: 0, rotate: 0 }}
@@ -125,8 +130,9 @@ export const HeroSection = React.memo(function HeroSection({ className }: HeroSe
               transition={{ duration: 1, delay: 0.2, ease: "easeOut" }}
               className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md aspect-square"
             >
-              <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/30 rounded-full blur-3xl animate-pulse" />
-              <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-500/30 rounded-full blur-3xl animate-pulse delay-75" />
+              {/* 模糊后保持 100% 饱和度，避免 Chromium 在低透明度的光晕边缘产生黄色条纹。 */}
+              <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/30 rounded-full blur-3xl saturate-100 animate-pulse" />
+              <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-500/30 rounded-full blur-3xl saturate-100 animate-pulse delay-75" />
 
               <div className="relative z-10 w-full h-64 bg-background/40 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl p-6 flex flex-col justify-between transform transition-transform hover:scale-[1.02] duration-500">
                 <div className="flex gap-4 items-center">
@@ -157,11 +163,7 @@ export const HeroSection = React.memo(function HeroSection({ className }: HeroSe
                 </div>
               </div>
 
-              <motion.div
-                animate={{ y: [0, -20, 0] }}
-                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute -top-6 -right-6 z-20 bg-background/60 backdrop-blur-xl border border-white/20 p-4 rounded-2xl shadow-xl"
-              >
+              <div className="animate-income-float absolute -top-6 -right-6 z-20 bg-background/60 backdrop-blur-xl border border-white/20 p-4 rounded-2xl shadow-xl">
                 <div className="flex items-center gap-3">
                   <div className={cn(
                     "w-10 h-10 rounded-full flex items-center justify-center transition-colors duration-500",
@@ -182,7 +184,7 @@ export const HeroSection = React.memo(function HeroSection({ className }: HeroSe
                     </div>
                   </div>
                 </div>
-              </motion.div>
+              </div>
 
             </motion.div>
           </div>

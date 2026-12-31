@@ -1,6 +1,6 @@
 "use client"
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from "react"
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from "react"
 import { useTheme as useNextTheme } from "next-themes"
 import type { Theme } from "./types"
 import { getStoredThemeId, setStoredThemeId } from "./storage"
@@ -22,14 +22,19 @@ interface ThemeContextValue {
   isLoading: boolean
 }
 
-const ThemeContext = createContext<ThemeContextValue | null>(null)
+const ThemeContext = createContext<(ThemeContextValue & { loadCatalog: () => void }) | null>(null)
 
 /**
  * 自定义主题 Hook
  * 必须在 CustomThemeProvider 内部使用
  */
-export function useCustomTheme() {
+export function useCustomTheme(): ThemeContextValue {
   const context = useContext(ThemeContext)
+  const loadCatalog = context?.loadCatalog
+  useEffect(() => {
+    loadCatalog?.()
+  }, [loadCatalog])
+
   if (!context) {
     throw new Error("useCustomTheme must be used within CustomThemeProvider")
   }
@@ -45,19 +50,36 @@ export function CustomThemeProvider({ children }: { children: React.ReactNode })
   const [currentThemeId, setCurrentThemeId] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const { resolvedTheme } = useNextTheme()
+  const catalogRequested = useRef(false)
 
-  /* 加载所有可用主题 */
-  useEffect(() => {
-    async function loadThemes() {
+  /* 只有外观选择器需要全部配色，整个应用会话内复用同一份列表。 */
+  const loadCatalog = useCallback(async () => {
+    if (catalogRequested.current) return
+    catalogRequested.current = true
+    try {
       const availableThemes = await getAvailableThemes()
-      const storedId = getStoredThemeId()
-
       setThemes(availableThemes)
-      setCurrentThemeId(storedId)
+      setCurrentThemeId(getStoredThemeId())
+    } catch (error) {
+      catalogRequested.current = false
+      console.error("Failed to load themes:", error)
+    } finally {
       setIsLoading(false)
     }
+  }, [])
 
-    loadThemes()
+  /* 默认配色由全局 CSS 提供。已选配色仅加载对应文件。 */
+  useEffect(() => {
+    const storedId = getStoredThemeId()
+    if (!storedId || catalogRequested.current) return
+
+    let active = true
+    getAvailableThemes(storedId).then(selected => {
+      if (!active || catalogRequested.current) return
+      setThemes(selected)
+      setCurrentThemeId(storedId)
+    }).catch(error => console.error("Failed to load theme:", error))
+    return () => { active = false }
   }, [])
 
   /**
@@ -114,6 +136,7 @@ export function CustomThemeProvider({ children }: { children: React.ReactNode })
         currentTheme,
         currentThemeId,
         setTheme,
+        loadCatalog,
         isLoading
       }}
     >

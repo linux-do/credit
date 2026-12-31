@@ -22,11 +22,12 @@ function parseCSSVariables(cssSection: string): Record<string, string> {
 }
 
 /**
- * 获取所有可用主题
+ * 获取所有可用主题，或只加载指定配色
  * 通过解析 CSS 文件获取主题列表和颜色配置
+ * @param themeId 仅匹配目录中已有的 CSS 文件名
  * @returns 主题列表，按默认主题优先，其余按名称排序
  */
-export async function getAvailableThemes(): Promise<Theme[]> {
+export async function getAvailableThemes(themeId?: string): Promise<Theme[]> {
   try {
     // 使用静态路径，让 Turbopack 只追踪主题目录。
     const styleDir = path.join(process.cwd(), "public", "style")
@@ -34,7 +35,7 @@ export async function getAvailableThemes(): Promise<Theme[]> {
 
     const themes = await Promise.all(
       files
-        .filter((file) => file.endsWith(".css"))
+        .filter((file) => file.endsWith(".css") && (themeId === undefined || file === themeId))
         .map(async (file) => {
           /* 生成主题名称 */
           const name = file === "default.css"

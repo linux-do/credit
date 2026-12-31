@@ -36,7 +36,7 @@ const cancelTokens = new Map<string, CancelTokenSource>();
  * 请求缓存存储
  * 存储正在进行的请求 Promise，避免重复请求
  */
-const pendingRequests = new Map<string, Promise<AxiosResponse<ApiResponse>>>();
+const pendingRequests = new Map<string, Promise<AxiosResponse<unknown>>>();
 
 const RISK_LEVEL_HEADER = 'x-credit-risk-level';
 const RISK_LABELS_HEADER = 'x-credit-risk-labels';
@@ -353,6 +353,20 @@ export function cancelAllRequests(): void {
   cancelTokens.clear();
 }
 
+function deduplicateRequest<T>(requestKey: string, send: () => Promise<AxiosResponse<T>>) {
+  const pending = pendingRequests.get(requestKey);
+  if (pending) return pending as Promise<AxiosResponse<T>>;
+
+  // 缓存并返回 finally 生成的 Promise，避免请求失败时产生无人处理的拒绝。
+  const promise = send().finally(() => {
+    if (pendingRequests.get(requestKey) === promise) {
+      pendingRequests.delete(requestKey);
+    }
+  });
+  pendingRequests.set(requestKey, promise);
+  return promise;
+}
+
 /**
  * 创建带有请求去重功能的请求方法
  * @param method HTTP 方法名
@@ -365,37 +379,13 @@ function createRequestMethod(
   if (hasBody) {
     return <T = ApiResponse>(url: string, data?: unknown, config?: InternalAxiosRequestConfig) => {
       const requestKey = getRequestKey({ method: method.toUpperCase(), url, data });
-
-      if (pendingRequests.has(requestKey)) {
-        return pendingRequests.get(requestKey) as Promise<AxiosResponse<T>>;
-      }
-
-      const promise = apiClient[method]<T>(url, data, config);
-      pendingRequests.set(requestKey, promise as Promise<AxiosResponse<ApiResponse>>);
-
-      promise.finally(() => {
-        pendingRequests.delete(requestKey);
-      });
-
-      return promise;
+      return deduplicateRequest(requestKey, () => apiClient[method]<T>(url, data, config));
     };
   }
 
   return <T = ApiResponse>(url: string, config?: InternalAxiosRequestConfig) => {
     const requestKey = getRequestKey({ method: method.toUpperCase(), url, data: config?.params });
-
-    if (pendingRequests.has(requestKey)) {
-      return pendingRequests.get(requestKey) as Promise<AxiosResponse<T>>;
-    }
-
-    const promise = apiClient[method]<T>(url, config);
-    pendingRequests.set(requestKey, promise as Promise<AxiosResponse<ApiResponse>>);
-
-    promise.finally(() => {
-      pendingRequests.delete(requestKey);
-    });
-
-    return promise;
+    return deduplicateRequest(requestKey, () => apiClient[method]<T>(url, config));
   };
 }
 
