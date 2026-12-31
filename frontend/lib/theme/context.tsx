@@ -44,7 +44,6 @@ export function CustomThemeProvider({ children }: { children: React.ReactNode })
   const [themes, setThemes] = useState<Theme[]>([])
   const [currentThemeId, setCurrentThemeId] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
-  const [mounted, setMounted] = useState(false)
   const { resolvedTheme } = useNextTheme()
 
   /* 加载所有可用主题 */
@@ -59,11 +58,6 @@ export function CustomThemeProvider({ children }: { children: React.ReactNode })
     }
 
     loadThemes()
-  }, [])
-
-  /* 确保组件已挂载，避免水合不一致 */
-  useEffect(() => {
-    setMounted(true)
   }, [])
 
   /**
@@ -85,7 +79,7 @@ export function CustomThemeProvider({ children }: { children: React.ReactNode })
 
   /* 当主题 ID 或模式改变时，重新应用颜色 */
   useEffect(() => {
-    if (!mounted || !currentThemeId || themes.length === 0) return
+    if (!currentThemeId || themes.length === 0) return
 
     const theme = themes.find(t => t.id === currentThemeId)
     if (!theme) return
@@ -93,7 +87,7 @@ export function CustomThemeProvider({ children }: { children: React.ReactNode })
     /* 使用 next-themes 的 resolvedTheme，它会自动处理系统偏好 */
     const isDark = resolvedTheme === "dark"
     applyThemeColors(theme, isDark)
-  }, [currentThemeId, resolvedTheme, themes, mounted, applyThemeColors])
+  }, [currentThemeId, resolvedTheme, themes, applyThemeColors])
 
   /**
    * 设置主题

@@ -1,7 +1,7 @@
 "use client"
 
-import * as React from "react"
-import { useState, useCallback } from "react"
+import { useCallback } from "react"
+import { useAsyncData } from "@/hooks/use-async-data"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { TransactionService } from "@/lib/services"
 import type { Order } from "@/lib/services"
@@ -33,92 +33,6 @@ interface DisputeDialogProps {
  * 支持两种模式：待处理的服务争议（服务提供者）和我发起的服务争议（积分消费者）
  */
 export function DisputeDialog({ mode, open, onOpenChange }: DisputeDialogProps) {
-  const [disputes, setDisputes] = useState<Order[]>([])
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<Error | null>(null)
-
-  const fetchDisputes = useCallback(async (page: number = 1) => {
-    try {
-      setLoading(true)
-      setError(null)
-
-      let result
-      let filteredOrders: Order[] = []
-
-      if (mode === 'pending') {
-        result = await TransactionService.getTransactions({
-          page,
-          page_size: DISPUTE_PAGE_SIZE,
-          types: ['receive'],
-          statuses: ['disputing']
-        })
-        filteredOrders = result.orders
-        const uniqueOrders = new Map()
-        filteredOrders.forEach(order => uniqueOrders.set(order.id, order))
-        filteredOrders = Array.from(uniqueOrders.values())
-      } else {
-        const paymentResult = await TransactionService.getTransactions({
-          page,
-          page_size: Math.ceil(DISPUTE_PAGE_SIZE / 2),
-          types: ['payment']
-        })
-
-        const onlineResult = await TransactionService.getTransactions({
-          page,
-          page_size: Math.ceil(DISPUTE_PAGE_SIZE / 2),
-          types: ['online']
-        })
-
-        const allOrders = [...paymentResult.orders, ...onlineResult.orders]
-        const uniqueOrders = new Map()
-        allOrders.forEach(order => uniqueOrders.set(order.id, order))
-
-        filteredOrders = Array.from(uniqueOrders.values()).filter((order: Order) =>
-          order.status === 'disputing' || order.status === 'refused' || order.status === 'refund'
-        )
-
-        filteredOrders.sort((a, b) =>
-          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-        )
-
-        const startIndex = (page - 1) * DISPUTE_PAGE_SIZE
-        filteredOrders = filteredOrders.slice(startIndex, startIndex + DISPUTE_PAGE_SIZE)
-
-        result = {
-          orders: filteredOrders,
-          total: allOrders.filter((order: Order) =>
-            order.status === 'disputing' || order.status === 'refused' || order.status === 'refund'
-          ).length,
-          page,
-          page_size: DISPUTE_PAGE_SIZE
-        }
-      }
-
-      setDisputes(filteredOrders)
-    } catch (err) {
-      const error = err as Error
-      setError(error)
-      toast.error('获取争议数据失败', {
-        description: error.message || '无法加载争议列表'
-      })
-    } finally {
-      setLoading(false)
-    }
-  }, [mode])
-
-  React.useEffect(() => {
-    if (open) {
-      fetchDisputes(1)
-    } else {
-      setDisputes([])
-      setError(null)
-    }
-  }, [open, fetchDisputes])
-
-  const handleRetry = () => {
-    fetchDisputes(1)
-  }
-
   const dialogTitle = mode === 'pending' ? '待处理的争议' : '我发起的争议'
   const dialogDescription = mode === 'pending'
     ? '您作为服务提供者，需要处理所有争议中的活动'
@@ -133,16 +47,44 @@ export function DisputeDialog({ mode, open, onOpenChange }: DisputeDialogProps) 
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto">
-          <TransactionTableList
-            loading={loading}
-            error={error}
-            transactions={disputes}
-            onRetry={handleRetry}
-            emptyIcon={AlertTriangle}
-            emptyDescription={mode === 'pending' ? '暂无待处理的争议' : '暂无您发起的争议'}
-          />
+          <DisputeList key={mode} mode={mode} />
         </div>
       </DialogContent>
     </Dialog>
+  )
+}
+
+function DisputeList({ mode }: { mode: DisputeDialogMode }) {
+  const request = useCallback(async () => {
+    if (mode === "pending") {
+      const { orders } = await TransactionService.getTransactions({
+        page: 1, page_size: DISPUTE_PAGE_SIZE, types: ["receive"], statuses: ["disputing"]
+      })
+      return Array.from(new Map(orders.map(order => [order.id, order])).values())
+    }
+
+    const pageSize = Math.ceil(DISPUTE_PAGE_SIZE / 2)
+    const payments = await TransactionService.getTransactions({ page: 1, page_size: pageSize, types: ["payment"] })
+    const online = await TransactionService.getTransactions({ page: 1, page_size: pageSize, types: ["online"] })
+    const unique = new Map<string, Order>()
+    for (const order of [...payments.orders, ...online.orders]) unique.set(order.id, order)
+    return Array.from(unique.values())
+      .filter(order => order.status === "disputing" || order.status === "refused" || order.status === "refund")
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+      .slice(0, DISPUTE_PAGE_SIZE)
+  }, [mode])
+
+  const { data: disputes = [], loading, error, refresh } = useAsyncData(request, err => {
+    toast.error("获取争议数据失败", { description: err.message || "无法加载争议列表" })
+  })
+  return (
+    <TransactionTableList
+      loading={loading}
+      error={error}
+      transactions={disputes}
+      onRetry={refresh}
+      emptyIcon={AlertTriangle}
+      emptyDescription={mode === "pending" ? "暂无待处理的争议" : "暂无您发起的争议"}
+    />
   )
 }

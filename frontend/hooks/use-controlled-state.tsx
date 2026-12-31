@@ -14,8 +14,7 @@ interface CommonControlledStateProps<T> {
  * const [value, setValue] = useControlledState({ value: propValue, onChange: console.log })
  * ```
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function useControlledState<T, Rest extends any[] = []>(
+export function useControlledState<T, Rest extends unknown[] = []>(
   props: CommonControlledStateProps<T> & {
     onChange?: (value: T, ...args: Rest) => void;
   },
@@ -26,17 +25,15 @@ export function useControlledState<T, Rest extends any[] = []>(
     value !== undefined ? value : (defaultValue as T),
   );
 
-  React.useEffect(() => {
-    if (value !== undefined) setInternalState(value);
-  }, [value]);
+  const controlled = value !== undefined;
 
   const setState = React.useCallback(
     (next: T, ...args: Rest) => {
-      setInternalState(next);
+      if (!controlled) setInternalState(next);
       onChange?.(next, ...args);
     },
-    [onChange],
+    [controlled, onChange],
   );
 
-  return [state, setState] as const;
+  return [controlled ? value : state, setState] as const;
 }

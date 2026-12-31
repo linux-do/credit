@@ -663,9 +663,10 @@ export function SearchFilter({
   const [localValues, setLocalValues] = React.useState<SearchValues>(values || {})
   const [isOpen, setIsOpen] = React.useState(false)
 
-  React.useEffect(() => {
-    setLocalValues(values || {})
-  }, [values, isOpen])
+  const handleOpenChange = (open: boolean) => {
+    if (open) setLocalValues(values || {})
+    setIsOpen(open)
+  }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
@@ -690,7 +691,7 @@ export function SearchFilter({
   const hasSearchValues = Object.values(values || {}).some(v => v)
 
   return (
-    <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
+    <DropdownMenu open={isOpen} onOpenChange={handleOpenChange}>
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"

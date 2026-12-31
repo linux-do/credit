@@ -43,8 +43,9 @@ export function MerchantProvider({ children }: { children: React.ReactNode }) {
   const isMountedRef = useRef(true)
   const apiKeysRef = useRef(state.apiKeys)
 
-  /** 同步更新 ref */
-  apiKeysRef.current = state.apiKeys
+  useEffect(() => {
+    apiKeysRef.current = state.apiKeys
+  }, [state.apiKeys])
 
   /** 获取 API Keys */
   const loadAPIKeys = useCallback(async () => {

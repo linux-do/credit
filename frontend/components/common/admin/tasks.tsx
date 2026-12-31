@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
+import { useState } from "react"
+import { useAsyncData } from "@/hooks/use-async-data"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -9,7 +10,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Layers, Play, Clock, Info } from "lucide-react"
 
-import { TaskMeta, AdminService, DispatchTaskRequest } from "@/lib/services"
+import { AdminService, DispatchTaskRequest } from "@/lib/services"
 import { ErrorInline } from "@/components/layout/error"
 import { LoadingStateWithBorder } from "@/components/layout/loading"
 import { EmptyStateWithBorder } from "@/components/layout/empty"
@@ -132,10 +133,10 @@ function DatePickerWithTime({ date, setDate }: { date: Date | undefined, setDate
   )
 }
 
+const loadTaskTypes = () => AdminService.getTaskTypes()
+
 export function TaskManager() {
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<Error | null>(null)
-  const [taskTypes, setTaskTypes] = useState<TaskMeta[]>([])
+  const { data: taskTypes = [], loading, error, refresh } = useAsyncData(loadTaskTypes)
 
   const [dispatching, setDispatching] = useState(false)
   const [selectedTaskType, setSelectedTaskType] = useState<string | null>(null)
@@ -144,23 +145,6 @@ export function TaskManager() {
   const [startTime, setStartTime] = useState<Date | undefined>(undefined)
   const [endTime, setEndTime] = useState<Date | undefined>(undefined)
   const [userId, setUserId] = useState("")
-
-  const fetchTaskTypes = useCallback(async () => {
-    try {
-      setLoading(true)
-      setError(null)
-      const data = await AdminService.getTaskTypes()
-      setTaskTypes(data)
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error('加载任务类型失败'))
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    fetchTaskTypes()
-  }, [fetchTaskTypes])
 
   const handleDispatch = async () => {
     if (!selectedTaskType) return
@@ -222,7 +206,7 @@ export function TaskManager() {
       <div className="space-y-6">
         {error ? (
           <div className="p-8 border border-dashed rounded-xl bg-card">
-            <ErrorInline error={error} onRetry={fetchTaskTypes} className="justify-center" />
+            <ErrorInline error={error} onRetry={refresh} className="justify-center" />
           </div>
         ) : loading && taskTypes.length === 0 ? (
           <LoadingStateWithBorder icon={Layers} description="加载任务类型中..." />

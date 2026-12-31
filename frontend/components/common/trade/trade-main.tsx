@@ -1,5 +1,6 @@
 "use client"
 
+import { useHydrated } from "@/hooks/use-hydrated"
 import * as React from "react"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { AllActivity } from "@/components/common/trade/all-activity"
@@ -55,12 +56,8 @@ const PAGE_COMPONENTS: Record<TabValue, React.ComponentType> = {
  */
 export function TradeMain() {
   const [activeTab, setActiveTab] = React.useState<TabValue>('receive')
-  const [mounted, setMounted] = React.useState(false)
+  const mounted = useHydrated()
   const [refreshKey, setRefreshKey] = React.useState(0)
-
-  React.useEffect(() => {
-    setMounted(true)
-  }, [])
 
   const [redEnvelopeEnabled, setRedEnvelopeEnabled] = React.useState(false)
 

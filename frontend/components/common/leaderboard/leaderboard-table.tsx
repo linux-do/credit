@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useVirtualizer } from "@tanstack/react-virtual"
+import { useVirtualRows } from "@/hooks/use-virtual-rows"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { RankRowItem } from "./rank-row-item"
@@ -60,15 +60,14 @@ export const LeaderboardTable = React.memo(function LeaderboardTable({
     [items, startRank, currentUserEntry?.user_id, computePercentage]
   )
 
-  const virtualizer = useVirtualizer({
+  const virtualizer = useVirtualRows({
     count: rankedItems.length,
     getScrollElement: () => parentRef.current,
     estimateSize: () => leaderboardRowHeight,
     overscan: 6,
-    useFlushSync: false,
   })
 
-  const virtualItems = virtualizer.getVirtualItems()
+  const virtualItems = virtualizer.items
 
   React.useEffect(() => {
     const lastItem = virtualItems[virtualItems.length - 1]
@@ -139,7 +138,7 @@ export const LeaderboardTable = React.memo(function LeaderboardTable({
           <ScrollArea className="h-[440px] sm:h-[480px]" viewportRef={parentRef}>
             <div
               style={{
-                height: `${virtualizer.getTotalSize()}px`,
+                height: `${virtualizer.totalSize}px`,
                 width: "100%",
                 position: "relative",
               }}

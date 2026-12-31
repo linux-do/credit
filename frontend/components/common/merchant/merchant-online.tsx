@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
+import { useAsyncData } from "@/hooks/use-async-data"
 import { useRouter, useSearchParams } from "next/navigation"
 import { motion, AnimatePresence } from "motion/react"
 import { Key, Smartphone, Tablet, Monitor, RotateCw, Plus, Trash2, Copy, ExternalLink, CreditCard, Store, Loader2, Eye, EyeOff, Expand, Minimize, Sun, Moon } from "lucide-react"
@@ -86,6 +87,7 @@ export function MerchantOnline() {
 
   return (
     <TransactionProvider
+      key={selectedKey?.client_id}
       defaultParams={{
         page_size: 20,
         types: ['online'],
@@ -127,18 +129,16 @@ function MerchantOnlineContent({ apiKeys }: MerchantOnlineContentProps) {
     if (apiKeys.length > 0 && !apiKeyId) {
       handleMerchantSelect(apiKeys[0].id)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [apiKeys.length, apiKeyId])
+  }, [apiKeys, apiKeyId, handleMerchantSelect])
 
   const selectedKey = apiKeys.find(k => k.id.toString() === apiKeyId) || null
 
   /* 集市状态 */
-  const [paymentLinks, setPaymentLinks] = useState<PaymentLink[]>([])
   const [selectedLink, setSelectedLink] = useState<PaymentLink | null>(null)
-  const [previewLink, setPreviewLink] = useState<PaymentLink | null>(null)
+  const [previewId, setPreviewId] = useState<string | null>(null)
   const [isCreating, setIsCreating] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
-  const [loading, setLoading] = useState(false)
+  const [saving, setSaving] = useState(false)
 
   /* 创建/编辑表单状态 */
   const [productName, setProductName] = useState("")
@@ -153,47 +153,23 @@ function MerchantOnlineContent({ apiKeys }: MerchantOnlineContentProps) {
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [previewTheme, setPreviewTheme] = useState<'light' | 'dark'>('light')
 
-  /* 获取应用列表 */
-  const fetchLinks = useCallback(async () => {
-    if (!selectedKey) {
-      setPaymentLinks([])
-      return
-    }
-    try {
-      setLoading(true)
-      const links = await MerchantService.listPaymentLinks(selectedKey.id)
-      setPaymentLinks(links)
-      /* 自动设置第一个应用为预览 */
-      if (links.length > 0) {
-        setPreviewLink(prev => prev || links[0])
-      }
-    } catch (error) {
-      console.error(error)
-      toast.error("获取应用列表失败")
-    } finally {
-      setLoading(false)
-    }
-  }, [selectedKey])
+  const selectedId = selectedKey?.id
+  const clientId = selectedKey?.client_id
+  const loadLinks = useCallback(async () => {
+    if (!selectedId || !clientId) return []
+    return MerchantService.listPaymentLinks(selectedId)
+  }, [selectedId, clientId])
+  const { data: paymentLinks = [], loading: loadingLinks, refresh: fetchLinks } = useAsyncData(loadLinks, error => {
+    console.error(error)
+    toast.error("获取应用列表失败")
+  })
+  const loading = saving || loadingLinks
+  const previewLink = paymentLinks.find(link => link.id === previewId) ?? paymentLinks[0] ?? null
 
-  /* 当 selectedKey 变化时,重新获取应用列表和数据 */
   useEffect(() => {
-    if (selectedKey?.client_id) {
-      fetchLinks()
-      fetchTransactions({
-        page: 1,
-        page_size: 20,
-        types: ['online'],
-        client_id: selectedKey.client_id
-      })
-      setIsCreating(false)
-      setSelectedLink(null)
-    } else {
-      setPaymentLinks([])
-      setIsCreating(false)
-      setSelectedLink(null)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedKey?.client_id])
+    if (!clientId) return
+    fetchTransactions({ page: 1, page_size: 20, types: ['online'], client_id: clientId })
+  }, [clientId, fetchTransactions])
 
   /* 处理创建 */
   const handleCreate = async () => {
@@ -218,7 +194,7 @@ function MerchantOnlineContent({ apiKeys }: MerchantOnlineContentProps) {
     }
 
     try {
-      setLoading(true)
+      setSaving(true)
       const newLink = await MerchantService.createPaymentLink(selectedKey.id, {
         product_name: productName,
         amount: parseFloat(amount),
@@ -242,7 +218,7 @@ function MerchantOnlineContent({ apiKeys }: MerchantOnlineContentProps) {
       const message = error instanceof Error ? error.message : "在线积分流转服务创建失败"
       toast.error(message)
     } finally {
-      setLoading(false)
+      setSaving(false)
     }
   }
 
@@ -252,7 +228,7 @@ function MerchantOnlineContent({ apiKeys }: MerchantOnlineContentProps) {
     if (!confirm("确定要删除这个在线积分流转服务吗？该操作不可恢复。")) return
 
     try {
-      setLoading(true)
+      setSaving(true)
       await MerchantService.deletePaymentLink(selectedKey.id, link.id)
       toast.success("在线积分流转服务已删除")
       if (selectedLink?.id === link.id) {
@@ -263,7 +239,7 @@ function MerchantOnlineContent({ apiKeys }: MerchantOnlineContentProps) {
       const message = error instanceof Error ? error.message : "在线积分流转服务删除失败"
       toast.error(message)
     } finally {
-      setLoading(false)
+      setSaving(false)
     }
   }
 
@@ -300,7 +276,7 @@ function MerchantOnlineContent({ apiKeys }: MerchantOnlineContentProps) {
     }
 
     try {
-      setLoading(true)
+      setSaving(true)
       await MerchantService.updatePaymentLink(selectedKey.id, selectedLink.id, {
         product_name: productName,
         amount: parseFloat(amount),
@@ -318,7 +294,7 @@ function MerchantOnlineContent({ apiKeys }: MerchantOnlineContentProps) {
       const message = error instanceof Error ? error.message : "在线积分流转服务更新失败"
       toast.error(message)
     } finally {
-      setLoading(false)
+      setSaving(false)
     }
   }
 
@@ -455,7 +431,7 @@ function MerchantOnlineContent({ apiKeys }: MerchantOnlineContentProps) {
                         setSelectedLink(link)
                         setIsCreating(false)
                       } else {
-                        setPreviewLink(link)
+                        setPreviewId(link.id)
                         setIsCreating(false)
                         toast.info("再次点击打开详情", {
                           duration: 1500,

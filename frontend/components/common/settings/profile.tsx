@@ -6,7 +6,7 @@ import { motion, useAnimation } from "motion/react"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 
 
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel"
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, useCarouselSnapshot, type CarouselApi } from "@/components/ui/carousel"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Info } from "lucide-react"
@@ -242,7 +242,7 @@ function getPayLevelLabel(level: PayLevel): string {
 export function ProfileMain() {
   const { user, loading, getTrustLevelLabel } = useUser()
   const [api, setApi] = React.useState<CarouselApi>()
-  const [current, setCurrent] = React.useState(0)
+  const current = useCarouselSnapshot(api, carousel => carousel.selectedScrollSnap(), 0)
   const [levelConfigs, setLevelConfigs] = React.useState<LevelConfig[]>([])
 
   const controls = useAnimation()
@@ -272,13 +272,6 @@ export function ProfileMain() {
     }
     fetchPayConfigs()
   }, [])
-
-  React.useEffect(() => {
-    if (!api) return
-
-    setCurrent(api.selectedScrollSnap())
-    api.on("select", () => setCurrent(api.selectedScrollSnap()))
-  }, [api])
 
   React.useEffect(() => {
     if (!api || levelConfigs.length === 0 || !currentLevel) return

@@ -20,21 +20,15 @@ import { useMerchant } from "@/contexts/merchant-context"
  */
 export function MerchantMain() {
   const { apiKeys, loading, error, loadAPIKeys, createAPIKey, updateAPIKey, deleteAPIKey } = useMerchant()
-  const [selectedKeyId, setSelectedKeyId] = useState<string | null>(null)
+  const [chosenKeyId, setSelectedKeyId] = useState<string | null>(null)
 
-  const selectedKey = apiKeys.find(key => key.id === selectedKeyId) || null
+  const selectedKey = apiKeys.find(key => key.id === chosenKeyId) ?? apiKeys[0] ?? null
+  const selectedKeyId = selectedKey?.id ?? null
 
   /* 加载 API Keys */
   useEffect(() => {
     loadAPIKeys()
   }, [loadAPIKeys])
-
-  /* 选择默认 API Key */
-  useEffect(() => {
-    if (apiKeys.length > 0 && !selectedKeyId) {
-      setSelectedKeyId(apiKeys[0].id)
-    }
-  }, [apiKeys, selectedKeyId])
 
   /* 创建成功回调 */
   const handleCreateSuccess = (newKey: MerchantAPIKey) => {

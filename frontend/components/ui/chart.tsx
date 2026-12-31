@@ -47,13 +47,7 @@ function ChartContainer({
   >["children"]
 }) {
   const uniqueId = React.useId()
-  const [mounted, setMounted] = React.useState(false)
-
-  React.useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  const chartId = mounted ? `chart-${ id || uniqueId.replace(/:/g, "") }` : "chart-"
+  const chartId = `chart-${ id || uniqueId.replace(/:/g, "") }`
 
   return (
     <ChartContext.Provider value={{ config }}>
@@ -66,7 +60,7 @@ function ChartContainer({
         )}
         {...props}
       >
-        {mounted && <ChartStyle id={chartId} config={config} />}
+        <ChartStyle id={chartId} config={config} />
         <RechartsPrimitive.ResponsiveContainer>
           {children}
         </RechartsPrimitive.ResponsiveContainer>

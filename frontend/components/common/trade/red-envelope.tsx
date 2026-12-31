@@ -68,19 +68,12 @@ export function RedEnvelope({ onSuccess }: { onSuccess?: () => void }) {
   /* 配置状态 */
   const [config, setConfig] = useState<PublicConfigResponse | null>(null)
 
-  /* 加载配置 */
-  const loadConfig = async () => {
-    try {
-      const result = await services.config.getPublicConfig()
-      setConfig(result)
-    } catch {
-      toast.error('加载配置失败')
-    }
-  }
-
-  /* 初始加载 */
   useEffect(() => {
-    loadConfig()
+    let active = true
+    services.config.getPublicConfig()
+      .then(result => { if (active) setConfig(result) })
+      .catch(() => { if (active) toast.error('加载配置失败') })
+    return () => { active = false }
   }, [])
 
   /* 验证积分格式 */
@@ -755,21 +748,21 @@ export function RedEnvelope({ onSuccess }: { onSuccess?: () => void }) {
   )
 }
 
+const fetchEnvelopes = async (params: { page: number, page_size: number, type: string }) => {
+  const result: RedEnvelopeListResponse = await services.redEnvelope.getList({
+    page: params.page,
+    page_size: params.page_size,
+    type: params.type as 'sent' | 'received',
+  })
+  return { list: result.red_envelopes, total: result.total }
+}
+
 /**
  * 红包列表组件
  * 
  * 使用通用 ListData 组件展示红包记录
  */
 export function RedEnvelopeList({ refreshTrigger }: { refreshTrigger?: number }) {
-  const fetchEnvelopes = async (params: { page: number, page_size: number, type: string }) => {
-    const result: RedEnvelopeListResponse = await services.redEnvelope.getList({
-      page: params.page,
-      page_size: params.page_size,
-      type: params.type as 'sent' | 'received',
-    })
-    return { list: result.red_envelopes, total: result.total }
-  }
-
   return (
     <ListData
       fetchData={fetchEnvelopes}

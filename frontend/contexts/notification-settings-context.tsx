@@ -1,6 +1,8 @@
 "use client"
 
-import { createContext, useContext, useState, useEffect, ReactNode, useMemo } from "react"
+import { createContext, useContext, ReactNode, useMemo } from "react"
+import { useHydrated } from "@/hooks/use-hydrated"
+import { useLocalStorage } from "@/hooks/use-local-storage"
 
 interface NotificationSettingsContextType {
   showBell: boolean
@@ -17,36 +19,24 @@ interface StoredSettings {
 }
 
 export function NotificationSettingsProvider({ children }: { children: ReactNode }) {
-  const [showBell, setShowBellState] = useState(true)
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY)
+  const [stored, write] = useLocalStorage(STORAGE_KEY)
+  const mounted = useHydrated()
+  const contextValue = useMemo<NotificationSettingsContextType>(() => {
+    let showBell = true
     if (stored) {
       try {
         const settings: StoredSettings = JSON.parse(stored)
-        if (typeof settings.showBell === "boolean") {
-          setShowBellState(settings.showBell)
-        }
+        if (typeof settings?.showBell === "boolean") showBell = settings.showBell
       } catch {
-        // Ignore parse errors
+        // 旧设置无法解析时使用默认值。
       }
     }
-    setMounted(true)
-  }, [])
-
-  const setShowBell = (value: boolean) => {
-    setShowBellState(value)
-    const settings: StoredSettings = { showBell: value }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings))
-  }
-
-  // Memoize context value to prevent unnecessary re-renders
-  const contextValue = useMemo<NotificationSettingsContextType>(() => ({
-    showBell,
-    isMounted: mounted,
-    setShowBell,
-  }), [showBell, mounted])
+    return {
+      showBell,
+      isMounted: mounted,
+      setShowBell: (value) => write(JSON.stringify({ showBell: value })),
+    }
+  }, [stored, mounted, write])
 
   return (
     <NotificationSettingsContext.Provider value={contextValue}>

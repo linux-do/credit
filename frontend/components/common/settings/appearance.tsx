@@ -1,5 +1,6 @@
 "use client"
 
+import { useHydrated } from "@/hooks/use-hydrated"
 import * as React from "react"
 import Link from "next/link"
 import { Moon, Sun, Loader2, Check, Monitor } from "lucide-react"
@@ -12,11 +13,7 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbP
 
 function ThemeModeSection() {
   const { theme, setTheme } = useTheme()
-  const [mounted, setMounted] = React.useState(false)
-
-  React.useEffect(() => {
-    setMounted(true)
-  }, [])
+  const mounted = useHydrated()
 
   const modes = [
     { id: "light", name: "明亮", icon: Sun },
@@ -88,12 +85,8 @@ function ThemeModeSection() {
 function InterfaceAppearanceSection() {
   const { themes, currentThemeId, setTheme: setCustomTheme, isLoading } = useCustomTheme()
   const { theme: mode } = useTheme()
-  const [mounted, setMounted] = React.useState(false)
+  const mounted = useHydrated()
   const [switching, setSwitching] = React.useState<string | null>(null)
-
-  React.useEffect(() => {
-    setMounted(true)
-  }, [])
 
   const handleSetTheme = (themeId: string) => {
     if (switching === themeId) return

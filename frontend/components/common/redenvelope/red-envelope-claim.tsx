@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useState, useEffect, useCallback } from "react"
-import { useVirtualizer } from "@tanstack/react-virtual"
+import { useVirtualRows } from "@/hooks/use-virtual-rows"
 import Image from "next/image"
 import { motion, AnimatePresence } from "motion/react"
 import { toast } from "sonner"
@@ -82,23 +82,23 @@ export function RedEnvelopeClaimPage({ id }: RedEnvelopeClaimProps) {
     return topId
   }, [detail?.claims])
 
-  const loadDetail = useCallback(async () => {
-    try {
-      const data = await services.redEnvelope.getDetail(id)
-      console.log('Red envelope data:', data.red_envelope)
+  useEffect(() => {
+    let active = true
+    services.redEnvelope.getDetail(id).then(data => {
+      if (!active) return
       setDetail(data)
       if (data.user_claimed) {
         setClaimedAmount(data.user_claimed.amount)
         setState("claimed")
-      } else if (data.red_envelope.status !== "active") {
-        setState("opened")
       } else {
-        setState("ready")
+        setState(data.red_envelope.status === "active" ? "ready" : "opened")
       }
-    } catch (err) {
+    }).catch(err => {
+      if (!active) return
       setError(err instanceof Error ? err.message : "加载失败")
       setState("error")
-    }
+    })
+    return () => { active = false }
   }, [id])
 
   // 安全验证图片URL (防止XSS)
@@ -124,10 +124,6 @@ export function RedEnvelopeClaimPage({ id }: RedEnvelopeClaimProps) {
   const coverImageUrl = sanitizeImageUrl(getFileUrl(detail?.red_envelope?.cover_upload_id))
   const coverImage = coverImageUrl !== failedCoverImage ? coverImageUrl : undefined
   const heterotypicImage = sanitizeImageUrl(getFileUrl(detail?.red_envelope?.heterotypic_upload_id))
-
-  useEffect(() => {
-    loadDetail()
-  }, [loadDetail])
 
   const handleOpen = async () => {
     setState("opening")
@@ -346,13 +342,12 @@ export function RedEnvelopeClaimPage({ id }: RedEnvelopeClaimProps) {
 function RedEnvelopeClaimsList({ claims, bestClaimId }: { claims: RedEnvelopeClaim[], bestClaimId: string | null }) {
   const scrollRef = React.useRef<HTMLDivElement>(null)
   const getItemKey = useCallback((index: number) => claims[index].id, [claims])
-  const virtualizer = useVirtualizer({
+  const virtualizer = useVirtualRows({
     count: claims.length,
     getScrollElement: () => scrollRef.current,
     getItemKey,
     estimateSize: () => 56,
     overscan: 5,
-    useFlushSync: false,
   })
 
   return (
@@ -361,9 +356,9 @@ function RedEnvelopeClaimsList({ claims, bestClaimId }: { claims: RedEnvelopeCla
         role="list"
         aria-label="红包领取记录"
         className="relative w-full"
-        style={{ height: virtualizer.getTotalSize() }}
+        style={{ height: virtualizer.totalSize }}
       >
-        {virtualizer.getVirtualItems().map((virtualRow) => {
+        {virtualizer.items.map((virtualRow) => {
           const claim = claims[virtualRow.index]
 
           return (

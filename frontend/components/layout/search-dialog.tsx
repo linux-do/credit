@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, useCallback } from "react"
+import { useEffect, useState, useCallback, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import {
   CommandDialog,
@@ -16,6 +16,7 @@ import { Home, Settings, FileText, Shield } from "lucide-react"
 import { useUser } from "@/contexts/user-context"
 
 interface SearchDialogProps {
+  metaKey: string
   open: boolean
   onOpenChange: (open: boolean) => void
 }
@@ -104,20 +105,20 @@ const getTips = (metaKey: string) => [
 
 ]
 
-export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
+function SearchTip({ metaKey }: { metaKey: string }) {
+  const [tip] = useState(() => {
+    const tips = getTips(metaKey)
+    return tips[Math.floor(Math.random() * tips.length)]
+  })
+  return tip
+}
+
+export function SearchDialog({ open, onOpenChange, metaKey }: SearchDialogProps) {
   const router = useRouter()
   const { user } = useUser()
   const [search, setSearch] = useState('')
-  const [currentTip, setCurrentTip] = useState<React.ReactNode>(null)
-  const [results, setResults] = useState<SearchItem[]>([])
-  const [metaKey, setMetaKey] = useState("⌘")
+  const results = useMemo(() => searchItems(search, user?.is_admin), [search, user?.is_admin])
   const [isCtrlPressed, setIsCtrlPressed] = useState(false)
-
-  useEffect(() => {
-    if (typeof navigator !== 'undefined' && !navigator.userAgent?.includes("Mac")) {
-      setMetaKey("Ctrl")
-    }
-  }, [])
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -137,19 +138,6 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
       window.removeEventListener('keyup', handleKeyUp)
     }
   }, [])
-
-  useEffect(() => {
-    if (open) {
-      const tips = getTips(metaKey)
-      const randomTip = tips[Math.floor(Math.random() * tips.length)]
-      setCurrentTip(randomTip)
-    }
-  }, [open, metaKey])
-
-  useEffect(() => {
-    const items = searchItems(search, user?.is_admin)
-    setResults(items)
-  }, [search, user?.is_admin])
 
   const handleSelect = useCallback((item: SearchItem, openInNewTab = false) => {
     onOpenChange(false)
@@ -264,7 +252,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
           <span>关闭搜索界面</span>
         </div>
         <div className="ml-auto flex items-center gap-1">
-          {currentTip}
+          {open && <SearchTip metaKey={metaKey} />}
         </div>
       </div>
     </CommandDialog>
