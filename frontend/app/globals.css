@@ -133,6 +133,13 @@
 }
 
 @theme inline {
+  --animate-income-float: income-float 4s ease-in-out infinite;
+
+  @keyframes income-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+  }
+
   /*
    * Aurora 动画配置
    */

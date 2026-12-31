@@ -7,6 +7,17 @@ import { motion, AnimatePresence } from "motion/react"
 import { Key, Smartphone, Tablet, Monitor, RotateCw, Plus, Trash2, Copy, ExternalLink, CreditCard, Store, Loader2, Eye, EyeOff, Expand, Minimize, Sun, Moon } from "lucide-react"
 import { toast } from "sonner"
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -224,16 +235,13 @@ function MerchantOnlineContent({ apiKeys }: MerchantOnlineContentProps) {
 
   /* 处理删除 */
   const handleDelete = async (link: PaymentLink) => {
-    if (!selectedKey) return
-    if (!confirm("确定要删除这个在线积分流转服务吗？该操作不可恢复。")) return
+    if (!selectedKey || saving) return
 
     try {
       setSaving(true)
       await MerchantService.deletePaymentLink(selectedKey.id, link.id)
       toast.success("在线积分流转服务已删除")
-      if (selectedLink?.id === link.id) {
-        setSelectedLink(null)
-      }
+      setSelectedLink(current => current?.id === link.id ? null : current)
       fetchLinks()
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "在线积分流转服务删除失败"
@@ -792,10 +800,32 @@ function MerchantOnlineContent({ apiKeys }: MerchantOnlineContentProps) {
                             </svg>
                             编辑服务
                           </Button>
-                          <Button variant="outline" className="text-xs text-destructive h-8 border-dashed border-destructive/50 hover:bg-destructive/5 shadow-none" onClick={() => handleDelete(selectedLink)}>
-                            <Trash2 className="size-3 mr-1" />
-                            删除服务
-                          </Button>
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button variant="outline" className="text-xs text-destructive h-8 border-dashed border-destructive/50 hover:bg-destructive/5 shadow-none" disabled={saving}>
+                                <Trash2 className="size-3 mr-1" />
+                                删除服务
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>确认删除服务</AlertDialogTitle>
+                                <AlertDialogDescription className="[overflow-wrap:anywhere]">
+                                  确定要删除在线积分流转服务 &ldquo;{selectedLink.product_name}&rdquo; 吗？此操作无法恢复。
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>取消</AlertDialogCancel>
+                                <AlertDialogAction
+                                  onClick={() => handleDelete(selectedLink)}
+                                  disabled={saving}
+                                  className="bg-destructive hover:bg-destructive/90"
+                                >
+                                  确认删除
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
                         </div>
                       </div>
                     </>

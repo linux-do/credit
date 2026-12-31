@@ -1,6 +1,7 @@
 "use client"
 
 import { useHydrated } from "@/hooks/use-hydrated"
+import { usePublicConfig } from "@/hooks/use-public-config"
 import * as React from "react"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { AllActivity } from "@/components/common/trade/all-activity"
@@ -11,7 +12,6 @@ import { TradeTable } from "@/components/common/trade/trade-table"
 import { Online } from "@/components/common/trade/online"
 import { RedEnvelope, RedEnvelopeList } from "@/components/common/trade/red-envelope"
 import { TransactionProvider } from "@/contexts/transaction-context"
-import services from "@/lib/services"
 
 /** 标签触发器样式 */
 const TAB_TRIGGER_STYLES =
@@ -59,14 +59,9 @@ export function TradeMain() {
   const mounted = useHydrated()
   const [refreshKey, setRefreshKey] = React.useState(0)
 
-  const [redEnvelopeEnabled, setRedEnvelopeEnabled] = React.useState(false)
-
-  React.useEffect(() => {
-    /* 获取红包状态 */
-    services.config.getPublicConfig()
-      .then(res => setRedEnvelopeEnabled(res.red_envelope_enabled))
-      .catch(() => setRedEnvelopeEnabled(false))
-  }, [])
+  // 每次进入活动页都重新检查红包开关，交易表格复用本次结果。
+  const { config } = usePublicConfig({ refreshOnMount: true })
+  const redEnvelopeEnabled = config?.red_envelope_enabled
 
   /* 获取活动类型 */
   const getOrderType = (tab: TabValue) => {

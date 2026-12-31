@@ -8,8 +8,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { Info } from "lucide-react"
 
 import { useUser } from "@/contexts/user-context"
+import { useAsyncData } from "@/hooks/use-async-data"
 import { DashboardService } from "@/lib/services"
-import type { DailyStatsItem } from "@/lib/services"
+
+const loadDailyStats = () => DashboardService.getDailyStats(7)
 
 const chartConfig = {
   total: {
@@ -64,26 +66,19 @@ function ResponsiveInfoTip({ children }: { children: React.ReactNode }) {
  */
 export function DataPanel() {
   const { user, loading: userLoading } = useUser()
-  const [dailyStats, setDailyStats] = React.useState<DailyStatsItem[]>([])
-  const [loading, setLoading] = React.useState(true)
+  // 和收支卡片同时发起查询，由 API 客户端合并进行中的同一请求。
+  const { data: dailyStats = [], loading, refresh } = useAsyncData(loadDailyStats, console.error)
+  const previousUser = React.useRef(user)
 
   const availableBalance = parseFloat(user?.available_balance || '0')
   const pendingBalance = parseFloat(user?.pending_balance || '0')
   const remainQuota = parseFloat(user?.remain_quota || '0')
 
-  /* 获取每日统计数据 */
+  /* 首次拿到用户资料只需补上余额。后续刷新用户资料时仍重新获取趋势。 */
   React.useEffect(() => {
-    const fetchDailyStats = async () => {
-      setLoading(true)
-      const data = await DashboardService.getDailyStats(7)
-      setDailyStats(data)
-      setLoading(false)
-    }
-
-    if (!userLoading && user) {
-      fetchDailyStats()
-    }
-  }, [userLoading, user])
+    if (user && previousUser.current && previousUser.current !== user) refresh()
+    previousUser.current = user
+  }, [user, refresh])
 
   /* 根据当前余额和每日收支反推历史积分总额 */
   const chartData = React.useMemo(() => {
@@ -122,7 +117,7 @@ export function DataPanel() {
       <div className="md:col-span-2 order-1 md:order-none">
         <h3 className="text-sm text-muted-foreground font-medium mb-2">积分趋势</h3>
 
-        {loading || userLoading ? (
+        {loading || userLoading || !user ? (
           <div className="w-full h-[240px] flex items-center justify-center">
             <Skeleton className="h-full w-full rounded-lg" />
           </div>
